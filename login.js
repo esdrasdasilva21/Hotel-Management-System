@@ -253,3 +253,18 @@ function handleLoginResponse(response, data) {
         data.mensagem || 'Utilizador ou senha incorrectos.'
     );
 }
+function getLoginErrorMessage(error) {
+    if (error instanceof TypeError) {
+        return 'Não foi possível conectar ao servidor. Verifica a tua conexão.';
+    }
+
+    if (error instanceof SyntaxError) {
+        return 'O servidor devolveu uma resposta inválida.';
+    }
+
+    if (error.name === 'ApiResponseError') {
+        return error.message;
+    }
+
+    return 'Ocorreu um erro inesperado durante a autenticação.';
+}
