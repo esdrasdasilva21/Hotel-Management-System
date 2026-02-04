@@ -91,20 +91,44 @@ async function doLogin() {
 setLoginLoading(false);
  clearLoginErrors();
 
-  try {
+
+
+
+try {
     const response = await fetch(
-    `${API_CONFIG.BASE_URL}${API_CONFIG.LOGIN_ENDPOINT}`,
-    {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            usuario: u,
-            senha: s
-        })
+        `${API_CONFIG.BASE_URL}${API_CONFIG.LOGIN_ENDPOINT}`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                usuario: u,
+                senha: s
+            })
+        }
+    );
+
+    const data = await parseApiResponse(response);
+
+    handleLoginResponse(response, data);
+
+    if (!response.ok) {
+        setLoginLoading(false);
     }
-);
+
+} catch (e) {
+    console.error('Erro durante o login:', e);
+
+    setLoginLoading(false);
+
+    DOM.senhaError.textContent =
+        'Não foi possível comunicar corretamente com o servidor.';
+
+    DOM.senhaError.classList.add('show');
+}
+
+
 
     const data = await response.json();
 
@@ -228,5 +252,4 @@ function handleLoginResponse(response, data) {
     showLoginError(
         data.mensagem || 'Utilizador ou senha incorrectos.'
     );
-}
 }
