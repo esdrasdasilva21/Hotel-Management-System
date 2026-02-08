@@ -111,7 +111,7 @@ try {
 
     const data = await parseApiResponse(response);
 
-    handleLoginResponse(response, data);
+   AuthSession.save(data.token, data.usuario);
 
     if (!response.ok) {
         setLoginLoading(false);
@@ -244,8 +244,7 @@ function handleLoginResponse(response, data) {
             throw new Error('Resposta de autenticação incompleta.');
         }
 
-        sessionStorage.setItem('token', data.token);
-        sessionStorage.setItem('usuario', data.usuario);
+        AuthSession.save(data.token, data.usuario);
 
         DOM.successMessage.classList.add('active');
 
@@ -259,6 +258,7 @@ function handleLoginResponse(response, data) {
     showLoginError(
         data.mensagem || 'Utilizador ou senha incorrectos.'
     );
+
 }
 function getLoginErrorMessage(error) {
     if (error instanceof TypeError) {
