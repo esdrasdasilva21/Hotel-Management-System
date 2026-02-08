@@ -275,3 +275,30 @@ function getLoginErrorMessage(error) {
 
     return 'Ocorreu um erro inesperado durante a autenticação.';
 }
+const AuthSession = {
+    save(token, usuario) {
+        if (!token || !usuario) {
+            throw new Error('Dados de autenticação inválidos.');
+        }
+
+        sessionStorage.setItem('token', token);
+        sessionStorage.setItem('usuario', usuario);
+    },
+
+    getToken() {
+        return sessionStorage.getItem('token');
+    },
+
+    getUser() {
+        return sessionStorage.getItem('usuario');
+    },
+
+    isAuthenticated() {
+        return Boolean(this.getToken());
+    },
+
+    clear() {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('usuario');
+    }
+};
