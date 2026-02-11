@@ -226,11 +226,18 @@ async function parseApiResponse(response) {
     const contentType = response.headers.get('content-type');
 
     if (!contentType || !contentType.includes('application/json')) {
-        throw new Error('A resposta do servidor não está em formato JSON.');
+        const error = new Error(
+            'O servidor devolveu uma resposta num formato inesperado.'
+        );
+
+        error.name = 'ApiResponseError';
+
+        throw error;
     }
 
     return await response.json();
 }
+
 function handleLoginResponse(response, data) {
     if (response.ok) {
         if (!data.token || !data.usuario) {
