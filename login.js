@@ -301,4 +301,6 @@ const AuthSession = {
         sessionStorage.removeItem('token');
         sessionStorage.removeItem('usuario');
     }
+    AuthSession.clear();
+window.location.href = 'login.html';
 };
