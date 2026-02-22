@@ -2,7 +2,15 @@
 //  LOGIN.JS — Autenticação via API JWT
 // ═══════════════════════════════════════
 
-const API = 'http://localhost:8080/api';
+const API_CONFIG = Object.freeze({
+    BASE_URL: 'http://localhost:8080/api',
+    LOGIN_ENDPOINT: '/auth/login'
+});
+
+const LOGIN_CONFIG = Object.freeze({
+    REDIRECT_URL: 'dashboard.html',
+    REDIRECT_DELAY: 1200
+});
 
 function togglePw(btn) {
   const inp    = document.getElementById('senha');
