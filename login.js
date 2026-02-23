@@ -76,7 +76,9 @@ async function doLogin() {
 
       // Mostrar ecrã de sucesso
       document.getElementById('successMessage').classList.add('active');
-      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+        setTimeout(() => {
+      window.location.href = LOGIN_CONFIG.REDIRECT_URL;
+  }, LOGIN_CONFIG.REDIRECT_DELAY);
 
     } else {
       btn.classList.remove('loading');
