@@ -97,4 +97,18 @@ async function doLogin() {
     errS.innerText = 'Erro ao conectar ao servidor.';
     errS.classList.add('show');
   }
+
+  const DOM = {
+    usuario: document.getElementById('usuario'),
+    senha: document.getElementById('senha'),
+    btnLogin: document.getElementById('btnLogin'),
+
+    containerUsuario: document.getElementById('containerUsuario'),
+    containerSenha: document.getElementById('containerSenha'),
+
+    usuarioError: document.getElementById('uError'),
+    senhaError: document.getElementById('sError'),
+
+    successMessage: document.getElementById('successMessage')
+};
 }
