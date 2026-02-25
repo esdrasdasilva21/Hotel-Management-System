@@ -117,13 +117,13 @@ try {
         setLoginLoading(false);
     }
 
-} catch (e) {
-    console.error('Erro durante o login:', e);
+} catch (error) {
+    console.error('Erro durante o login:', error);
 
     setLoginLoading(false);
 
     DOM.senhaError.textContent =
-        'Não foi possível comunicar corretamente com o servidor.';
+        getLoginErrorMessage(error);
 
     DOM.senhaError.classList.add('show');
 }
