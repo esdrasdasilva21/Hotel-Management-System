@@ -111,4 +111,32 @@ async function doLogin() {
 
     successMessage: document.getElementById('successMessage')
 };
+
+function validateDOM() {
+    const requiredElements = [
+        'usuario',
+        'senha',
+        'btnLogin',
+        'containerUsuario',
+        'containerSenha',
+        'usuarioError',
+        'senhaError',
+        'successMessage'
+    ];
+
+    const missingElements = requiredElements.filter(
+        element => DOM[element] === null
+    );
+
+    if (missingElements.length > 0) {
+        console.error(
+            'Elementos HTML não encontrados:',
+            missingElements
+        );
+
+        return false;
+    }
+
+    return true;
+}
 }
