@@ -25,14 +25,18 @@ function togglePw(btn) {
 }
 
 async function doLogin() {
-  const u   = document.getElementById('usuario').value.trim();
-  const s   = document.getElementById('senha').value;
-  const btn = document.getElementById('btnLogin');
+    if (!validateDOM())
+        return;
 
-  const contUsuario = document.getElementById('containerUsuario');
-  const contSenha   = document.getElementById('containerSenha');
-  const errU = document.getElementById('uError');
-  const errS = document.getElementById('sError');
+    const u = DOM.usuario.value.trim();
+    const s = DOM.senha.value;
+    const btn = DOM.btnLogin;
+
+    const contUsuario = DOM.containerUsuario;
+    const contSenha = DOM.containerSenha;
+
+    const errU = DOM.usuarioError;
+    const errS = DOM.senhaError;
 
   // Limpar erros
   contUsuario.classList.remove('error');
