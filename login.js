@@ -23,6 +23,33 @@ function togglePw(btn) {
     btn.classList.add('toggle-active');
   }
 }
+function validateLoginFields(usuario, senha) {
+    let isValid = true;
+
+    if (!usuario) {
+        DOM.containerUsuario.classList.add('error');
+
+        DOM.usuarioError.textContent =
+            'Por favor, insira o utilizador.';
+
+        DOM.usuarioError.classList.add('show');
+
+        isValid = false;
+    }
+
+    if (!senha) {
+        DOM.containerSenha.classList.add('error');
+
+        DOM.senhaError.textContent =
+            'Por favor, insira a senha.';
+
+        DOM.senhaError.classList.add('show');
+
+        isValid = false;
+    }
+
+    return isValid;
+}
 
 async function doLogin() {
     if (!validateDOM())
