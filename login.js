@@ -198,4 +198,13 @@ function showLoginError(message) {
     DOM.senha.value = '';
     DOM.senha.focus();
 }
+async function parseApiResponse(response) {
+    const contentType = response.headers.get('content-type');
+
+    if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('A resposta do servidor não está em formato JSON.');
+    }
+
+    return await response.json();
+}
 }
