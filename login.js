@@ -207,4 +207,26 @@ async function parseApiResponse(response) {
 
     return await response.json();
 }
+function handleLoginResponse(response, data) {
+    if (response.ok) {
+        if (!data.token || !data.usuario) {
+            throw new Error('Resposta de autenticação incompleta.');
+        }
+
+        sessionStorage.setItem('token', data.token);
+        sessionStorage.setItem('usuario', data.usuario);
+
+        DOM.successMessage.classList.add('active');
+
+        setTimeout(() => {
+            window.location.href = LOGIN_CONFIG.REDIRECT_URL;
+        }, LOGIN_CONFIG.REDIRECT_DELAY);
+
+        return;
+    }
+
+    showLoginError(
+        data.mensagem || 'Utilizador ou senha incorrectos.'
+    );
+}
 }
