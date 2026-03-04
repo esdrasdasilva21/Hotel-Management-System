@@ -26,18 +26,18 @@ function togglePw(btn) {
 function validateLoginFields(usuario, senha) {
     let isValid = true;
 
-    if (!usuario) {
+    if (typeof usuario !== 'string' || !usuario.trim()) {
         DOM.containerUsuario.classList.add('error');
 
         DOM.usuarioError.textContent =
-            'Por favor, insira o utilizador.';
+            'Por favor, insira um utilizador válido.';
 
         DOM.usuarioError.classList.add('show');
 
         isValid = false;
     }
 
-    if (!senha) {
+    if (typeof senha !== 'string' || !senha) {
         DOM.containerSenha.classList.add('error');
 
         DOM.senhaError.textContent =
