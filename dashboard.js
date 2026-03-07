@@ -605,10 +605,14 @@ async function exportarPDF() {
 // ══════════════════════════════════
 
 function logout() {
-  sessionStorage.clear();
-  document.body.style.opacity    = '0';
-  document.body.style.transition = 'opacity .3s';
-  setTimeout(() => { window.location.href = 'index.html'; }, 300);
+    clearAuthSession();
+
+    document.body.style.opacity = '0';
+    document.body.style.transition = 'opacity .3s';
+
+    setTimeout(() => {
+        window.location.replace('index.html');
+    }, 300);
 }
 
 // ══════════════════════════════════
