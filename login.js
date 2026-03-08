@@ -66,12 +66,14 @@ async function doLogin() {
     const errS = DOM.senhaError;
 
   // Limpar erros
-  contUsuario.classList.remove('error');
-  contSenha.classList.remove('error');
-  errU.classList.remove('show');
-  errS.classList.remove('show');
-  errU.innerText = '';
-  errS.innerText = '';
+    contUsuario.classList.remove('error');
+    contSenha.classList.remove('error');
+
+    errU.classList.remove('show');
+    errS.classList.remove('show');
+
+    errU.textContent = '';
+    errS.textContent = '';
 
   // Validar campos vazios
   if (!u || !s) {
