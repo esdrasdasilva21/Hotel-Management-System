@@ -641,4 +641,16 @@ document.addEventListener('keydown', e => {
 function clearAuthSession() {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('usuario');
+} 
+async function getApiErrorMessage(response) {
+    try {
+        const data = await response.json();
+
+        return data.message
+            || data.error
+            || `Erro HTTP ${response.status}.`;
+    } catch {
+        return `Erro HTTP ${response.status}.`;
+    }
+}
 }
