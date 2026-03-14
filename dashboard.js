@@ -61,15 +61,18 @@ async function apiFetch(endpoint, options = {}) {
 // ══════════════════════════════════
 
 async function carregarFuncionarios() {
-  try {
-   const res = await apiFetch('/funcionarios');
-    if (handleUnauthorized(res)) return;
-    funcionarios = await res.json();
-  } catch (e) {
-    toast('Erro ao carregar funcionários.', 'danger');
-  }
-}
+try {
+    const res = await apiFetch('/funcionarios');
 
+    if (!res.ok) {
+        throw new Error('Erro ao carregar funcionários.');
+    }
+
+    const funcionarios = await res.json();
+
+} catch (error) {
+    console.error('Erro:', error);
+}
 async function carregarPresencas() {
   try {
     const res = await fetch(`${API}/presencas`, { headers: headers() });
