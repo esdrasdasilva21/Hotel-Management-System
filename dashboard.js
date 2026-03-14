@@ -53,8 +53,14 @@ async function apiFetch(endpoint, options = {}) {
         );
     }
 
+    if (!response.ok) {
+        const message = await getApiErrorMessage(response);
+
+        throw new Error(message);
+    }
+
     return response;
-}  return false;
+}
 
 // ══════════════════════════════════
 //  CARREGAR DADOS DA API
