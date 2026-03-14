@@ -37,32 +37,25 @@ function verificarAuth() {
     return true;
 }
 async function apiFetch(endpoint, options = {}) {
-    const res = await fetch(`${API}/funcionarios/${id}`, {
-    method: 'DELETE',
-    headers: headers()
-});
+    const response = await fetch(`${API}${endpoint}`, {
+        ...options,
+        headers: {
+            ...headers(),
+            ...(options.headers || {})
+        }
+    });
+
+    if (handleUnauthorized(response)) {
+        throw new Error(
+            response.status === 401
+                ? 'Sessão expirada. Inicia sessão novamente.'
+                : 'Não tens permissão para realizar esta operação.'
+        );
+    }
 
     return response;
-}
-function handleUnauthorized(res) {
-    if (res.status === 401) {
-        clearAuthSession();
+}  return false;
 
-        window.location.replace('index.html');
-
-        return true;
-    }
-
-    if (res.status === 403) {
-        console.warn(
-            'Acesso negado: o utilizador não possui permissões suficientes.'
-        );
-
-        return true;
-    }
-
-    return false;
-}
 // ══════════════════════════════════
 //  CARREGAR DADOS DA API
 // ══════════════════════════════════
