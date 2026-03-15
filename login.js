@@ -88,7 +88,7 @@ async function doLogin() {
   }
 
   // Loading
-  btn.classList.add('loading');
+setLoginLoading(false);
 
   try {
     const response = await fetch(
