@@ -308,4 +308,8 @@ const AuthSession = {
     }
     AuthSession.clear();
 window.location.href = 'login.html';
+
+<span id="uError" aria-live="polite"></span>
+
+<span id="sError" aria-live="polite"></span>
 };
