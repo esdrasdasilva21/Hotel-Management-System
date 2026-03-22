@@ -177,4 +177,24 @@ function validateDOM() {
 
     return true;
 }
+function showLoginError(message) {
+    DOM.containerUsuario.classList.add('error');
+    DOM.containerSenha.classList.add('error');
+
+    DOM.senhaError.textContent = message;
+    DOM.senhaError.classList.add('show');
+
+    DOM.containerSenha.classList.add('shake');
+
+    DOM.containerSenha.addEventListener(
+        'animationend',
+        () => {
+            DOM.containerSenha.classList.remove('shake');
+        },
+        { once: true }
+    );
+
+    DOM.senha.value = '';
+    DOM.senha.focus();
+}
 }
