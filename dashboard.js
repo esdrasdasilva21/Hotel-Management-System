@@ -37,9 +37,9 @@ function verificarAuth() {
     return true;
 }
 async function apiFetch(endpoint, options = {}) {
-    const res = await apiFetch(`/funcionarios/${editingId}`, {
-    method: 'PUT',
-    body: JSON.stringify(data)
+    const res = await fetch(`${API}/funcionarios/${id}`, {
+    method: 'DELETE',
+    headers: headers()
 });
 
     return response;
@@ -573,8 +573,7 @@ function relItem(label, value, color) {
 async function exportarPDF() {
   try {
     toast('A gerar PDF...', 'gold');
-    const response = await fetch(`${API}/relatorio/pdf`, { headers: headers() });
-
+   const res = await apiFetch('/relatorio/pdf');
     if (handleUnauthorized(response)) return;
 
     if (!response.ok) { toast('Erro ao gerar PDF.', 'danger'); return; }
