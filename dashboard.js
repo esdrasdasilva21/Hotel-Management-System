@@ -45,14 +45,24 @@ async function apiFetch(endpoint, options = {}) {
     return response;
 }
 function handleUnauthorized(res) {
-  if (res.status === 401 || res.status === 403) {
-    sessionStorage.clear();
-    window.location.href = 'index.html';
-    return true;
-  }
-  return false;
-}
+    if (res.status === 401) {
+        clearAuthSession();
 
+        window.location.replace('index.html');
+
+        return true;
+    }
+
+    if (res.status === 403) {
+        console.warn(
+            'Acesso negado: o utilizador não possui permissões suficientes.'
+        );
+
+        return true;
+    }
+
+    return false;
+}
 // ══════════════════════════════════
 //  CARREGAR DADOS DA API
 // ══════════════════════════════════
@@ -627,3 +637,8 @@ document.addEventListener('keydown', e => {
     fecharConfirmLimpar();
   }
 });
+
+function clearAuthSession() {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('usuario');
+}
