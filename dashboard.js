@@ -37,13 +37,10 @@ function verificarAuth() {
     return true;
 }
 async function apiFetch(endpoint, options = {}) {
-    const response = await fetch(`${API}${endpoint}`, {
-        ...options,
-        headers: {
-            ...headers(),
-            ...(options.headers || {})
-        }
-    });
+    const res = await apiFetch(`/funcionarios/${editingId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+});
 
     return response;
 }
