@@ -62,7 +62,7 @@ function handleUnauthorized(res) {
 
 async function carregarFuncionarios() {
   try {
-    const res = await fetch(`${API}/funcionarios`, { headers: headers() });
+   const res = await apiFetch('/funcionarios');
     if (handleUnauthorized(res)) return;
     funcionarios = await res.json();
   } catch (e) {
