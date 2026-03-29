@@ -89,6 +89,7 @@ async function doLogin() {
 
   // Loading
 setLoginLoading(false);
+ clearLoginErrors();
 
   try {
     const response = await fetch(
