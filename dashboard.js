@@ -14,11 +14,16 @@ let editingId          = null;
 // ══════════════════════════════════
 
 function headers() {
-  const token = sessionStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
-  };
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        throw new Error('Sessão não encontrada.');
+    }
+
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
 }
 
 function verificarAuth() {
