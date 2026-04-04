@@ -36,7 +36,17 @@ function verificarAuth() {
 
     return true;
 }
+async function apiFetch(endpoint, options = {}) {
+    const response = await fetch(`${API}${endpoint}`, {
+        ...options,
+        headers: {
+            ...headers(),
+            ...(options.headers || {})
+        }
+    });
 
+    return response;
+}
 function handleUnauthorized(res) {
   if (res.status === 401 || res.status === 403) {
     sessionStorage.clear();
