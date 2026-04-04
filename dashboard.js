@@ -600,10 +600,16 @@ function logout() {
 // ══════════════════════════════════
 
 async function init() {
-  verificarAuth();
-  await carregarFuncionarios();
-  await carregarPresencas();
-  renderDash();
+    const isAuthenticated = verificarAuth();
+
+    if (!isAuthenticated) {
+        return;
+    }
+
+    await carregarFuncionarios();
+    await carregarPresencas();
+
+    renderDash();
 }
 
 init();
