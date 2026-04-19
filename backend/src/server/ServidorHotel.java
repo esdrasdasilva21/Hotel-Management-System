@@ -1,8 +1,5 @@
 package backend.src.server;
 
-public class ServidorHotel {
-    
-}
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -24,7 +21,7 @@ public class ServidorHotel {
                 0
             );
 
-  servidor.createContext("/", exchange -> {
+            servidor.createContext("/", exchange -> {
                 try {
                     String caminho = exchange.getRequestURI().getPath();
 
@@ -62,3 +59,35 @@ public class ServidorHotel {
                         tipo + (tipo.startsWith("text/")
                             ? "; charset=UTF-8" : "")
                     );
+
+                    exchange.sendResponseHeaders(200, conteudo.length);
+                    exchange.getResponseBody().write(conteudo);
+
+                } catch (IOException e) {
+                    e.printStackTrace();
+                } finally {
+                    exchange.close();
+                }
+            });
+
+            servidor.setExecutor(
+                Executors.newFixedThreadPool(10)
+            );
+
+            servidor.start();
+
+            System.out.println("==================================");
+            System.out.println(" HOTEL MANAGEMENT SYSTEM");
+            System.out.println(" Servidor iniciado com sucesso!");
+            System.out.println("==================================");
+            System.out.println(
+                "Endereço: http://localhost:" + PORTA
+            );
+
+        } catch (IOException e) {
+            System.err.println(
+                "Erro ao iniciar servidor: " + e.getMessage()
+            );
+        }
+    }
+}
