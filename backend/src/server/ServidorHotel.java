@@ -24,3 +24,41 @@ public class ServidorHotel {
                 0
             );
 
+  servidor.createContext("/", exchange -> {
+                try {
+                    String caminho = exchange.getRequestURI().getPath();
+
+                    if (caminho.equals("/")) {
+                        caminho = "/index.html";
+                    }
+
+                    Path raiz = Path.of("frontend").toRealPath();
+                    Path ficheiro = raiz.resolve(
+                        caminho.substring(1)
+                    ).normalize();
+
+                    if (!ficheiro.startsWith(raiz)
+                            || !Files.isRegularFile(ficheiro)) {
+
+                        byte[] erro = "404 - Página não encontrada"
+                            .getBytes();
+
+                        exchange.sendResponseHeaders(404, erro.length);
+                        exchange.getResponseBody().write(erro);
+                        exchange.close();
+                        return;
+                    }
+
+                    String tipo = Files.probeContentType(ficheiro);
+
+                    if (tipo == null) {
+                        tipo = "application/octet-stream";
+                    }
+
+                    byte[] conteudo = Files.readAllBytes(ficheiro);
+
+                    exchange.getResponseHeaders().set(
+                        "Content-Type",
+                        tipo + (tipo.startsWith("text/")
+                            ? "; charset=UTF-8" : "")
+                    );
