@@ -1,5 +1,11 @@
 package backend.src.utils;
 
-public class JsonUtil {
-    
-}
+
+package backend.src.utils;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class JsonUtil {
+
+    private JsonUtil() {}
