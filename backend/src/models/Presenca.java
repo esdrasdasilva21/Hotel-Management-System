@@ -34,7 +34,7 @@ public class Presenca {
     public String getNomeFuncionario() {
         return nomeFuncionario;
     }
-e
+
     public String getEstado() {
         return estado;
     }
