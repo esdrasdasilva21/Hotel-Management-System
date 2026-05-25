@@ -1,9 +1,6 @@
 package backend.src.controllers;
 
 
-
-package backend.src.controllers;
-
 import backend.src.services.AuthService;
 import backend.src.utils.JsonUtil;
 
