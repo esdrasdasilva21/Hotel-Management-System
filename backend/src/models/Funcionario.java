@@ -1,9 +1,5 @@
 package backend.src.models;
 
-
-
-package backend.src.models;
-
 public class Funcionario {
 
     private int id;
