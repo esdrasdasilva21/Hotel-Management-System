@@ -2,7 +2,10 @@
 package backend.src.server;
 
 import backend.src.controllers.AuthController;
+import backend.src.controllers.FuncionarioController;
+
 import backend.src.services.AuthService;
+import backend.src.services.FuncionarioService;
 
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
@@ -26,19 +29,39 @@ public class ServidorHotel {
                 0
             );
 
-            // Serviços e controladores
+            // Serviços partilhados
             AuthService authService = new AuthService();
+
+            FuncionarioService funcionarioService =
+                new FuncionarioService();
+
+            // Controladores
             AuthController authController =
                 new AuthController(authService);
 
-            // Endpoint de autenticação
+            FuncionarioController funcionarioController =
+                new FuncionarioController(
+                    funcionarioService,
+                    authService
+                );
+
+            // API de autenticação
             servidor.createContext(
                 "/api/auth/login",
                 authController::login
             );
 
-            // Servir frontend
-            servidor.createContext("/", ServidorHotel::servirFrontend);
+            // API de funcionários
+            servidor.createContext(
+                "/api/funcionarios",
+                funcionarioController::tratarPedido
+            );
+
+            // Frontend
+            servidor.createContext(
+                "/",
+                ServidorHotel::servirFrontend
+            );
 
             servidor.setExecutor(
                 Executors.newFixedThreadPool(10)
@@ -51,11 +74,13 @@ public class ServidorHotel {
             System.out.println(" Servidor iniciado com sucesso!");
             System.out.println("==================================");
             System.out.println(
-                "Endereço: http://localhost:" + PORTA
+                "Frontend: http://localhost:" + PORTA
             );
             System.out.println(
-                "API de login: http://localhost:" +
-                PORTA + "/api/auth/login"
+                "API Login: /api/auth/login"
+            );
+            System.out.println(
+                "API Funcionários: /api/funcionarios"
             );
 
         } catch (IOException e) {
@@ -73,11 +98,7 @@ public class ServidorHotel {
 
             if (!"GET".equalsIgnoreCase(metodo)
                     && !"HEAD".equalsIgnoreCase(metodo)) {
-                responderTexto(
-                    exchange,
-                    405,
-                    "Método não permitido."
-                );
+                responderTexto(exchange, 405, "Método não permitido.");
                 return;
             }
 
@@ -95,7 +116,6 @@ public class ServidorHotel {
 
             if (!ficheiro.startsWith(raiz)
                     || !Files.isRegularFile(ficheiro)) {
-
                 responderTexto(
                     exchange,
                     404,
@@ -124,7 +144,6 @@ public class ServidorHotel {
             }
 
             exchange.sendResponseHeaders(200, conteudo.length);
-
             exchange.getResponseBody().write(conteudo);
 
         } catch (IOException e) {
@@ -139,6 +158,7 @@ public class ServidorHotel {
                     "Erro interno do servidor."
                 );
             }
+
         } finally {
             exchange.close();
         }
