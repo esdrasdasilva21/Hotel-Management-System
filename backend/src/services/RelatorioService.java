@@ -918,6 +918,7 @@ private void desenharLinhaTabela(
     // =========================================================
 
     
+
 private List<String> quebrarTexto(
         PDType0Font fonte,
         float tamanho,
@@ -954,12 +955,16 @@ private List<String> quebrarTexto(
             atual.setLength(0);
         }
 
-        // Divide palavras que ultrapassam a largura da coluna.
+        // Divide palavras extensas sem separar pares UTF-16.
         StringBuilder fragmento = new StringBuilder();
 
-        for (int i = 0; i < palavra.length(); i++) {
+        int[] caracteres = palavra.codePoints().toArray();
 
-            char caractere = palavra.charAt(i);
+        for (int codigo : caracteres) {
+
+            String caractere = new String(
+                Character.toChars(codigo)
+            );
 
             String teste = fragmento.toString() + caractere;
 
@@ -987,6 +992,7 @@ private List<String> quebrarTexto(
 
     return linhas;
 }
+
 
 
     // =========================================================
