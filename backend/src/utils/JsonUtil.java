@@ -1,23 +1,35 @@
 
 package backend.src.utils;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public final class JsonUtil {
+
+    private static final int MAX_PROFUNDIDADE = 128;
+
+    private static final Pattern PADRAO_NUMERO = Pattern.compile(
+        "-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"
+    );
+
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
 
     private JsonUtil() {}
 
     public static Map<String, Object> parseObject(String json) {
-        if (json == null) {
+        if (json == null || json.isBlank()) {
             throw new IllegalArgumentException("JSON vazio.");
         }
 
         Parser parser = new Parser(json);
-        Object result = parser.parseValue();
+
+        Object result = parser.parseValue(0);
         parser.skipWhitespace();
 
-        if (!(result instanceof Map) || !parser.isFinished()) {
+        if (!(result instanceof Map<?, ?>) || !parser.isFinished()) {
             throw new IllegalArgumentException("JSON inválido.");
         }
 
@@ -28,13 +40,32 @@ public final class JsonUtil {
     }
 
     public static String stringify(Object value) {
-        if (value == null) return "null";
-
-        if (value instanceof String) {
-            return "\"" + escape((String) value) + "\"";
+        if (value == null) {
+            return "null";
         }
 
-        if (value instanceof Number || value instanceof Boolean) {
+        if (value instanceof String string) {
+            return "\"" + escape(string) + "\"";
+        }
+
+        if (value instanceof Number number) {
+            String texto = number.toString();
+
+            if (!PADRAO_NUMERO.matcher(texto).matches()) {
+                throw new IllegalArgumentException("Número JSON inválido.");
+            }
+
+            if ((number instanceof Double || number instanceof Float)
+                    && !Double.isFinite(number.doubleValue())) {
+                throw new IllegalArgumentException(
+                    "Números não finitos não são suportados em JSON."
+                );
+            }
+
+            return texto;
+        }
+
+        if (value instanceof Boolean) {
             return value.toString();
         }
 
@@ -43,10 +74,19 @@ public final class JsonUtil {
             boolean first = true;
 
             for (Map.Entry<?, ?> entry : map.entrySet()) {
-                if (!first) result.append(",");
+                if (!(entry.getKey() instanceof String key)) {
+                    throw new IllegalArgumentException(
+                        "As chaves dos objectos JSON devem ser strings."
+                    );
+                }
+
+                if (!first) {
+                    result.append(",");
+                }
+
                 first = false;
 
-                result.append(stringify(String.valueOf(entry.getKey())));
+                result.append(stringify(key));
                 result.append(":");
                 result.append(stringify(entry.getValue()));
             }
@@ -59,7 +99,10 @@ public final class JsonUtil {
             boolean first = true;
 
             for (Object item : items) {
-                if (!first) result.append(",");
+                if (!first) {
+                    result.append(",");
+                }
+
                 first = false;
                 result.append(stringify(item));
             }
@@ -71,14 +114,37 @@ public final class JsonUtil {
     }
 
     public static String escape(String value) {
-        return value
-            .replace("\\", "\\\\")
-            .replace("\"", "\\\"")
-            .replace("\b", "\\b")
-            .replace("\f", "\\f")
-            .replace("\n", "\\n")
-            .replace("\r", "\\r")
-            .replace("\t", "\\t");
+        if (value == null) {
+            throw new IllegalArgumentException("A string não pode ser nula.");
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+
+            switch (c) {
+                case '"' -> result.append("\\\"");
+                case '\\' -> result.append("\\\\");
+                case '\b' -> result.append("\\b");
+                case '\f' -> result.append("\\f");
+                case '\n' -> result.append("\\n");
+                case '\r' -> result.append("\\r");
+                case '\t' -> result.append("\\t");
+
+                default -> {
+                    if (c < 0x20) {
+                        result.append("\\u00");
+                        result.append(HEX[(c >> 4) & 0x0F]);
+                        result.append(HEX[c & 0x0F]);
+                    } else {
+                        result.append(c);
+                    }
+                }
+            }
+        }
+
+        return result.toString();
     }
 
     private static final class Parser {
@@ -95,14 +161,25 @@ public final class JsonUtil {
         }
 
         void skipWhitespace() {
-            while (position < input.length()
-                    && Character.isWhitespace(input.charAt(position))) {
-                position++;
+            while (position < input.length()) {
+                char c = input.charAt(position);
+
+                if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                    position++;
+                } else {
+                    break;
+                }
             }
         }
 
-        Object parseValue() {
+        Object parseValue(int depth) {
             skipWhitespace();
+
+            if (depth > MAX_PROFUNDIDADE) {
+                throw new IllegalArgumentException(
+                    "Profundidade máxima do JSON excedida."
+                );
+            }
 
             if (position >= input.length()) {
                 throw new IllegalArgumentException("JSON incompleto.");
@@ -110,9 +187,17 @@ public final class JsonUtil {
 
             char current = input.charAt(position);
 
-            if (current == '"') return parseString();
-            if (current == '{') return parseObject();
-            if (current == '[') return parseArray();
+            if (current == '"') {
+                return parseString();
+            }
+
+            if (current == '{') {
+                return parseObject(depth + 1);
+            }
+
+            if (current == '[') {
+                return parseArray(depth + 1);
+            }
 
             if (input.startsWith("true", position)) {
                 position += 4;
@@ -132,12 +217,15 @@ public final class JsonUtil {
             return parseNumber();
         }
 
-        private Map<String, Object> parseObject() {
+        private Map<String, Object> parseObject(int depth) {
             Map<String, Object> result = new LinkedHashMap<>();
+
             position++;
             skipWhitespace();
 
-            if (consume('}')) return result;
+            if (consume('}')) {
+                return result;
+            }
 
             while (true) {
                 skipWhitespace();
@@ -148,32 +236,47 @@ public final class JsonUtil {
                 }
 
                 String key = parseString();
+
+                if (result.containsKey(key)) {
+                    throw new IllegalArgumentException(
+                        "Chave JSON duplicada: " + key
+                    );
+                }
+
                 skipWhitespace();
                 require(':');
 
-                Object value = parseValue();
+                Object value = parseValue(depth);
                 result.put(key, value);
 
                 skipWhitespace();
 
-                if (consume('}')) return result;
+                if (consume('}')) {
+                    return result;
+                }
 
                 require(',');
             }
         }
 
-        private java.util.List<Object> parseArray() {
-            java.util.List<Object> result = new java.util.ArrayList<>();
+        private List<Object> parseArray(int depth) {
+            List<Object> result = new ArrayList<>();
+
             position++;
             skipWhitespace();
 
-            if (consume(']')) return result;
+            if (consume(']')) {
+                return result;
+            }
 
             while (true) {
-                result.add(parseValue());
+                result.add(parseValue(depth));
+
                 skipWhitespace();
 
-                if (consume(']')) return result;
+                if (consume(']')) {
+                    return result;
+                }
 
                 require(',');
             }
@@ -181,15 +284,22 @@ public final class JsonUtil {
 
         private String parseString() {
             require('"');
+
             StringBuilder result = new StringBuilder();
 
             while (position < input.length()) {
                 char c = input.charAt(position++);
 
-                if (c == '"') return result.toString();
+                if (c == '"') {
+                    return result.toString();
+                }
 
                 if (c == '\\') {
-                    if (position >= input.length()) break;
+                    if (position >= input.length()) {
+                        throw new IllegalArgumentException(
+                            "Escape incompleto."
+                        );
+                    }
 
                     char escaped = input.charAt(position++);
 
@@ -200,6 +310,7 @@ public final class JsonUtil {
                         case 'n' -> result.append('\n');
                         case 'r' -> result.append('\r');
                         case 't' -> result.append('\t');
+
                         case 'u' -> {
                             if (position + 4 > input.length()) {
                                 throw new IllegalArgumentException(
@@ -207,13 +318,26 @@ public final class JsonUtil {
                                 );
                             }
 
-                            String hex = input.substring(
-                                position, position + 4
-                            );
+                            int code = 0;
 
-                            result.append((char) Integer.parseInt(hex, 16));
+                            for (int i = 0; i < 4; i++) {
+                                int digit = Character.digit(
+                                    input.charAt(position + i), 16
+                                );
+
+                                if (digit < 0) {
+                                    throw new IllegalArgumentException(
+                                        "Escape Unicode inválido."
+                                    );
+                                }
+
+                                code = (code << 4) | digit;
+                            }
+
+                            result.append((char) code);
                             position += 4;
                         }
+
                         default -> throw new IllegalArgumentException(
                             "Escape inválido."
                         );
@@ -221,7 +345,7 @@ public final class JsonUtil {
                 } else {
                     if (c < 0x20) {
                         throw new IllegalArgumentException(
-                            "Carácter inválido na string."
+                            "Carácter de controlo inválido na string."
                         );
                     }
 
@@ -235,11 +359,28 @@ public final class JsonUtil {
         private Number parseNumber() {
             int start = position;
 
-            if (consume('-')) {}
+            consume('-');
 
-            while (position < input.length()
-                    && Character.isDigit(input.charAt(position))) {
-                position++;
+            if (position >= input.length()) {
+                throw new IllegalArgumentException("Número inválido.");
+            }
+
+            if (consume('0')) {
+                if (position < input.length()
+                        && isDigit(input.charAt(position))) {
+                    throw new IllegalArgumentException(
+                        "Zeros iniciais não são permitidos."
+                    );
+                }
+            } else {
+                if (!isDigitOneToNine(currentChar())) {
+                    throw new IllegalArgumentException("Número inválido.");
+                }
+
+                while (position < input.length()
+                        && isDigit(input.charAt(position))) {
+                    position++;
+                }
             }
 
             boolean decimal = false;
@@ -247,8 +388,15 @@ public final class JsonUtil {
             if (consume('.')) {
                 decimal = true;
 
+                if (position >= input.length()
+                        || !isDigit(input.charAt(position))) {
+                    throw new IllegalArgumentException(
+                        "Parte decimal inválida."
+                    );
+                }
+
                 while (position < input.length()
-                        && Character.isDigit(input.charAt(position))) {
+                        && isDigit(input.charAt(position))) {
                     position++;
                 }
             }
@@ -256,6 +404,7 @@ public final class JsonUtil {
             if (position < input.length()
                     && (input.charAt(position) == 'e'
                     || input.charAt(position) == 'E')) {
+
                 decimal = true;
                 position++;
 
@@ -265,25 +414,53 @@ public final class JsonUtil {
                     position++;
                 }
 
+                if (position >= input.length()
+                        || !isDigit(input.charAt(position))) {
+                    throw new IllegalArgumentException(
+                        "Expoente inválido."
+                    );
+                }
+
                 while (position < input.length()
-                        && Character.isDigit(input.charAt(position))) {
+                        && isDigit(input.charAt(position))) {
                     position++;
                 }
-            }
-
-            if (start == position) {
-                throw new IllegalArgumentException("Valor JSON inválido.");
             }
 
             String number = input.substring(start, position);
 
             try {
-                return decimal
-                    ? Double.parseDouble(number)
-                    : Long.parseLong(number);
+                if (decimal) {
+                    double value = Double.parseDouble(number);
+
+                    if (!Double.isFinite(value)) {
+                        throw new IllegalArgumentException(
+                            "Número fora do intervalo suportado."
+                        );
+                    }
+
+                    return value;
+                }
+
+                return Long.parseLong(number);
+
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("Número inválido.");
             }
+        }
+
+        private char currentChar() {
+            return position < input.length()
+                ? input.charAt(position)
+                : '\0';
+        }
+
+        private boolean isDigit(char c) {
+            return c >= '0' && c <= '9';
+        }
+
+        private boolean isDigitOneToNine(char c) {
+            return c >= '1' && c <= '9';
         }
 
         private boolean consume(char expected) {
