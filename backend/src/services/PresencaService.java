@@ -48,63 +48,7 @@ public class PresencaService {
         return new ArrayList<>(presencas);
     }
 
-    public synchronized Presenca registar(
-            int idFuncionario,
-            String estado
-    ) {
-
-        if (idFuncionario <= 0) {
-            throw new IllegalArgumentException(
-                "Identificador de funcionário inválido."
-            );
-        }
-
-        Funcionario funcionario =
-            funcionarioService.procurarPorId(idFuncionario);
-
-        if (funcionario == null) {
-            throw new IllegalArgumentException(
-                "O funcionário indicado não existe."
-            );
-        }
-
-        validarEstado(estado);
-
-        if (proximoId >= Integer.MAX_VALUE) {
-            throw new IllegalStateException(
-                "Limite de identificadores de presenças atingido."
-            );
-        }
-
-        String dataHora = LocalDateTime.now()
-            .format(FORMATO_DATA);
-
-        Presenca presenca = new Presenca(
-            proximoId,
-            funcionario.getId(),
-            funcionario.getNome(),
-            estado,
-            dataHora
-        );
-
-        int idAnterior = proximoId;
-        proximoId++;
-
-        try {
-            guardarSequencia();
-            presencas.add(presenca);
-            guardarDados();
-
-        } catch (RuntimeException e) {
-
-            presencas.remove(presenca);
-
-            // O identificador não é reutilizado nesta execução.
-            throw e;
-        }
-
-        return presenca;
-    }
+  
 
     public synchronized void eliminarHistorico() {
 
