@@ -184,3 +184,47 @@ public class FuncionarioService {
         return true;
     }
 
+ // Validar os dados recebidos
+    private void validarDados(
+            String nome,
+            String bi,
+            String cargo,
+            double salario,
+            String telefone,
+            String turno
+    ) {
+
+        if (vazio(nome) || vazio(bi) || vazio(cargo)
+                || vazio(telefone) || vazio(turno)) {
+
+            throw new IllegalArgumentException(
+                "Todos os campos são obrigatórios."
+            );
+        }
+
+        if (!normalizarBI(bi).matches(REGEX_BI)) {
+            throw new IllegalArgumentException(
+                "BI inválido. Formato esperado: 9 dígitos, 2 letras e 3 dígitos."
+            );
+        }
+
+        if (!telefone.trim().matches(REGEX_TELEFONE)) {
+            throw new IllegalArgumentException(
+                "Telefone inválido. Deve conter 9 dígitos e começar por 2 ou 9."
+            );
+        }
+
+        if (!Double.isFinite(salario) || salario <= 0) {
+            throw new IllegalArgumentException(
+                "O salário deve ser um valor positivo."
+            );
+        }
+    }
+
+    private boolean vazio(String valor) {
+        return valor == null || valor.trim().isEmpty();
+    }
+
+    private String normalizarBI(String bi) {
+        return bi.trim().toUpperCase(Locale.ROOT);
+    }
