@@ -58,29 +58,7 @@ public class AuthService {
         return token;
     }
 
-    public boolean validarToken(String token) {
-
-        if (token == null) {
-            return false;
-        }
-
-        long agora = System.currentTimeMillis();
-        AtomicBoolean valido = new AtomicBoolean(false);
-
-        sessoes.computeIfPresent(token, (chave, sessao) -> {
-
-            if (agora - sessao.ultimoAcesso >= TEMPO_EXPIRACAO) {
-                return null;
-            }
-
-            sessao.ultimoAcesso = agora;
-            valido.set(true);
-
-            return sessao;
-        });
-
-        return valido.get();
-    }
+   
 
     public String obterUsuario(String token) {
 
