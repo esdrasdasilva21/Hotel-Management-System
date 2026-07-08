@@ -324,3 +324,35 @@ public class FuncionarioService {
                         "Existem funcionários com telefone duplicado."
                     );
                 }
+funcionarios.add(new Funcionario(
+                    id,
+                    nome.trim(),
+                    bi,
+                    cargo.trim(),
+                    salario,
+                    telefone,
+                    turno.trim()
+                ));
+
+                maiorId = Math.max(maiorId, id);
+            }
+
+        } catch (IOException e) {
+            throw e;
+
+        } catch (RuntimeException e) {
+            throw new IOException(
+                "Não foi possível interpretar os dados dos funcionários.",
+                e
+            );
+        }
+
+        funcionarios.sort(
+            Comparator.comparingInt(Funcionario::getId)
+        );
+
+        if (maiorId == Integer.MAX_VALUE) {
+            throw new IOException(
+                "Não existem mais identificadores disponíveis."
+            );
+        }
