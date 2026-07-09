@@ -171,4 +171,16 @@ public class FuncionarioService {
         if (funcionario == null) {
             return false;
         }
+  List<Funcionario> novosFuncionarios =
+            new ArrayList<>(funcionarios);
+
+        novosFuncionarios.remove(funcionario);
+
+        // Persistir antes de alterar a lista em memória.
+        guardarFuncionarios(novosFuncionarios);
+
+        funcionarios.remove(funcionario);
+
+        return true;
+    }
 
