@@ -101,7 +101,9 @@ public class FuncionarioController {
                 }
             }
 
-           
+           int status = caminho.equals("/api/funcionarios")
+            || caminho.startsWith("/api/funcionarios/")
+            
         } catch (UnsupportedMediaTypeException e) {
 
             responder(exchange, 415, Map.of(
