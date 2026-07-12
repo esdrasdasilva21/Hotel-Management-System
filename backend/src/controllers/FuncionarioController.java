@@ -105,6 +105,8 @@ public class FuncionarioController {
             || caminho.startsWith("/api/funcionarios/")
             ? 405
              : 404;
+             responder(exchange, status, Map.of(
+                
         } catch (UnsupportedMediaTypeException e) {
 
             responder(exchange, 415, Map.of(
