@@ -106,7 +106,8 @@ public class FuncionarioController {
             ? 405
              : 404;
              responder(exchange, status, Map.of(
-                
+                 "message", status == 405
+
         } catch (UnsupportedMediaTypeException e) {
 
             responder(exchange, 415, Map.of(
