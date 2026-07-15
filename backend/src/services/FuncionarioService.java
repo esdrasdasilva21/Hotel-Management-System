@@ -440,3 +440,45 @@ int sequenciaMinima = maiorId + 1;
             Path destino,
             List<String> linhas
     ) throws IOException {
+Files.createDirectories(destino.getParent());
+
+        Path temporario = destino.resolveSibling(
+            destino.getFileName() + ".tmp"
+        );
+
+        try {
+            Files.write(
+                temporario,
+                linhas,
+                StandardCharsets.UTF_8
+            );
+
+            try {
+                Files.move(
+                    temporario,
+                    destino,
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE
+                );
+
+            } catch (AtomicMoveNotSupportedException e) {
+
+                Files.move(
+                    temporario,
+                    destino,
+                    StandardCopyOption.REPLACE_EXISTING
+                );
+            }
+
+        } finally {
+            Files.deleteIfExists(temporario);
+        }
+    }
+
+    private String codificar(String valor) {
+        return Base64.getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(
+                valor.getBytes(StandardCharsets.UTF_8)
+            );
+    }
