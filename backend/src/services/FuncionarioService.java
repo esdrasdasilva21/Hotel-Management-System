@@ -356,3 +356,87 @@ funcionarios.add(new Funcionario(
                 "Não existem mais identificadores disponíveis."
             );
         }
+int sequenciaMinima = maiorId + 1;
+
+        if (Files.exists(ficheiroSequencia)) {
+
+            List<String> sequencias = Files.readAllLines(
+                ficheiroSequencia,
+                StandardCharsets.UTF_8
+            );
+
+            if (sequencias.size() != 1) {
+                throw new IOException(
+                    "O ficheiro de sequência de funcionários é inválido."
+                );
+            }
+
+            try {
+                proximoId = Integer.parseInt(
+                    sequencias.get(0).trim()
+                );
+
+            } catch (NumberFormatException e) {
+                throw new IOException(
+                    "A sequência de funcionários contém um valor inválido.",
+                    e
+                );
+            }
+
+            if (proximoId < sequenciaMinima) {
+                throw new IOException(
+                    "A sequência de funcionários é inferior "
+                    + "ao maior ID já registado."
+                );
+            }
+
+        } else {
+            proximoId = sequenciaMinima;
+            guardarSequencia(proximoId);
+        }
+    }
+
+    // Guardar dados dos funcionários
+    private void guardarFuncionarios(
+            List<Funcionario> lista
+    ) throws IOException {
+
+        List<String> linhas = new ArrayList<>();
+
+        for (Funcionario f : lista) {
+
+            String linha = f.getId() + ";"
+                + codificar(f.getNome()) + ";"
+                + codificar(f.getBi()) + ";"
+                + codificar(f.getCargo()) + ";"
+                + f.getSalario() + ";"
+                + codificar(f.getTelefone()) + ";"
+                + codificar(f.getTurno());
+
+            linhas.add(linha);
+        }
+
+        escreverAtomicamente(ficheiro, linhas);
+    }
+
+    // Guardar sequência de identificadores
+    private void guardarSequencia(int sequencia)
+            throws IOException {
+
+        if (sequencia <= 0) {
+            throw new IllegalArgumentException(
+                "A sequência de identificadores é inválida."
+            );
+        }
+
+        escreverAtomicamente(
+            ficheiroSequencia,
+            List.of(String.valueOf(sequencia))
+        );
+    }
+
+    // Escrita atómica de ficheiros
+    private void escreverAtomicamente(
+            Path destino,
+            List<String> linhas
+    ) throws IOException {
