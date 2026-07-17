@@ -284,3 +284,10 @@ public class FuncionarioService {
                         "Registo inválido no ficheiro de funcionários."
                     );
                 }
+                 int id = Integer.parseInt(campos[0]);
+
+                if (id <= 0 || !ids.add(id)) {
+                    throw new IOException(
+                        "Foi encontrado um ID inválido ou duplicado."
+                    );
+                }
