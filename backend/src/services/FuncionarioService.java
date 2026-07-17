@@ -163,3 +163,12 @@ public class FuncionarioService {
         return atualizado;
     }
 
+    // Remover funcionário
+    public synchronized boolean remover(int id) throws IOException {
+
+        Funcionario funcionario = procurarPorId(id);
+
+        if (funcionario == null) {
+            return false;
+        }
+
