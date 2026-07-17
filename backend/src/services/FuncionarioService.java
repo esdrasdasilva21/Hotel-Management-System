@@ -154,3 +154,12 @@ public class FuncionarioService {
         int indice = novosFuncionarios.indexOf(funcionario);
 
         novosFuncionarios.set(indice, atualizado);
+
+          // Persistir antes de alterar a lista em memória.
+        guardarFuncionarios(novosFuncionarios);
+
+        funcionarios.set(indice, atualizado);
+
+        return atualizado;
+    }
+
