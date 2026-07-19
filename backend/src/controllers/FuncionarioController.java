@@ -101,25 +101,29 @@ public class FuncionarioController {
                 }
             }
 
-           int status = caminho.equals("/api/funcionarios")
-            || caminho.startsWith("/api/funcionarios/")
-            ? 405
-             : 404;
-             responder(exchange, status, Map.of(
-                 "message", status == 405
-                 ? "Método não permitido."
-                   : "Endpoint não encontrado."
-                    ));
+            int status = caminho.equals("/api/funcionarios")
+                    || caminho.startsWith("/api/funcionarios/")
+                ? 405
+                : 404;
+
+            responder(exchange, status, Map.of(
+                "message", status == 405
+                    ? "Método não permitido."
+                    : "Endpoint não encontrado."
+            ));
+
         } catch (UnsupportedMediaTypeException e) {
 
             responder(exchange, 415, Map.of(
                 "message", "O pedido deve utilizar application/json."
             ));
-            } catch (CorpoExcessivoException e) {
 
-    responder(exchange, 413, Map.of(
-        "message", "O corpo do pedido é demasiado grande."
-    ));
+        } catch (CorpoExcessivoException e) {
+
+            responder(exchange, 413, Map.of(
+                "message", "O corpo do pedido é demasiado grande."
+            ));
+
         } catch (IllegalArgumentException e) {
 
             responder(exchange, 400, Map.of(
@@ -225,20 +229,20 @@ public class FuncionarioController {
         ));
     }
 
-   private String obterToken(HttpExchange exchange) {
+    private String obterToken(HttpExchange exchange) {
 
-    String autorizacao = exchange.getRequestHeaders()
-        .getFirst("Authorization");
+        String autorizacao = exchange.getRequestHeaders()
+            .getFirst("Authorization");
 
-    if (autorizacao == null
-            || !autorizacao.regionMatches(
-                true, 0, "Bearer ", 0, 7
-            )) {
-        return null;
+        if (autorizacao == null
+                || !autorizacao.regionMatches(
+                    true, 0, "Bearer ", 0, 7
+                )) {
+            return null;
+        }
+
+        return autorizacao.substring(7).trim();
     }
-
-    return autorizacao.substring(7).trim();
-}
 
     private void validarContentType(HttpExchange exchange) {
 
@@ -261,7 +265,7 @@ public class FuncionarioController {
             .readNBytes(LIMITE_CORPO + 1);
 
         if (bytes.length > LIMITE_CORPO) {
-    throw new CorpoExcessivoException();
+            throw new CorpoExcessivoException();
         }
 
         if (bytes.length == 0) {
@@ -274,9 +278,7 @@ public class FuncionarioController {
 
         return JsonUtil.parseObject(corpo);
     }
-    private static class CorpoExcessivoException
-        extends RuntimeException {
-}
+
     private String obterTexto(
             Map<String, Object> dados,
             String campo
@@ -348,8 +350,17 @@ public class FuncionarioController {
             "application/json; charset=UTF-8"
         );
 
+        exchange.getResponseHeaders().set(
+            "Cache-Control",
+            "no-store"
+        );
+
         exchange.sendResponseHeaders(status, conteudo.length);
         exchange.getResponseBody().write(conteudo);
+    }
+
+    private static class CorpoExcessivoException
+            extends RuntimeException {
     }
 
     private static class UnsupportedMediaTypeException
