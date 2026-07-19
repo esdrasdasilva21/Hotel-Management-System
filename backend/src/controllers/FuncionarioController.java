@@ -225,20 +225,7 @@ public class FuncionarioController {
         ));
     }
 
-    private String obterToken(HttpExchange exchange) {
-
-    String autorizacao = exchange.getRequestHeaders()
-        .getFirst("Authorization");
-
-    if (autorizacao == null
-            || !autorizacao.regionMatches(
-                true, 0, "Bearer ", 0, 7
-            )) {
-        return null;
-    }
-
-    return autorizacao.substring(7).trim();
-}
+   
 
     private void validarContentType(HttpExchange exchange) {
 
