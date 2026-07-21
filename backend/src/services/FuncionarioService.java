@@ -16,3 +16,25 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+
+public class FuncionarioService {
+
+    private final List<Funcionario> funcionarios = new ArrayList<>();
+
+    private final Path ficheiro =
+        Path.of("data", "funcionarios.txt");
+
+    private final Path ficheiroSequencia =
+        Path.of("data", "funcionarios.seq");
+
+    private int proximoId = 1;
+
+    private static final String REGEX_BI =
+        "^[0-9]{9}[A-Z]{2}[0-9]{3}$";
+
+    private static final String REGEX_TELEFONE =
+        "^[29][0-9]{8}$";
+
+    public FuncionarioService() throws IOException {
+        carregarFuncionarios();
+    }
