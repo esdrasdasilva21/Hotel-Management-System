@@ -38,3 +38,36 @@ public class FuncionarioService {
     public FuncionarioService() throws IOException {
         carregarFuncionarios();
     }
+  // Listar funcionários
+    public synchronized List<Funcionario> listar() {
+        return List.copyOf(funcionarios);
+    }
+
+    // Procurar funcionário pelo ID
+    public synchronized Funcionario procurarPorId(int id) {
+        return funcionarios.stream()
+            .filter(f -> f.getId() == id)
+            .findFirst()
+            .orElse(null);
+    }
+
+    // Cadastrar funcionário
+    public synchronized Funcionario cadastrar(
+            String nome,
+            String bi,
+            String cargo,
+            double salario,
+            String telefone,
+            String turno
+    ) throws IOException {
+
+        validarDados(nome, bi, cargo, salario, telefone, turno);
+
+        String biNormalizado = normalizarBI(bi);
+        String telefoneNormalizado = telefone.trim();
+
+        if (biExiste(biNormalizado)) {
+            throw new IllegalArgumentException(
+                "Já existe um funcionário com este BI."
+            );
+        }
