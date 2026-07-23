@@ -71,3 +71,14 @@ public class FuncionarioService {
                 "Já existe um funcionário com este BI."
             );
         }
+ if (telefoneExiste(telefoneNormalizado, -1)) {
+            throw new IllegalArgumentException(
+                "Já existe um funcionário com este telefone."
+            );
+        }
+
+        if (proximoId <= 0 || proximoId == Integer.MAX_VALUE) {
+            throw new IllegalStateException(
+                "Não existem mais identificadores disponíveis."
+            );
+        }
