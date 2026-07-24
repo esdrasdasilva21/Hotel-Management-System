@@ -291,3 +291,14 @@ public class FuncionarioService {
                         "Foi encontrado um ID inválido ou duplicado."
                     );
                 }
+
+                 String nome = descodificar(campos[1]);
+                String bi = descodificar(campos[2]);
+                String cargo = descodificar(campos[3]);
+                double salario = Double.parseDouble(campos[4]);
+                String telefone = descodificar(campos[5]);
+                String turno = descodificar(campos[6]);
+
+
+
+                
