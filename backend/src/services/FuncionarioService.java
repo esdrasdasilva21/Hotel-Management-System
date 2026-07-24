@@ -103,3 +103,14 @@ public class FuncionarioService {
 
         return funcionario;
     }
+ // Actualizar funcionário
+    public synchronized Funcionario atualizar(
+            int id,
+            String nome,
+            String cargo,
+            double salario,
+            String telefone,
+            String turno
+    ) throws IOException {
+
+        Funcionario funcionario = procurarPorId(id);
