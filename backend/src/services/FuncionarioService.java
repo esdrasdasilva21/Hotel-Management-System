@@ -301,4 +301,26 @@ public class FuncionarioService {
 
 
 
-                
+                 validarDados(
+                    nome,
+                    bi,
+                    cargo,
+                    salario,
+                    telefone,
+                    turno
+                );
+
+                bi = normalizarBI(bi);
+                telefone = telefone.trim();
+
+                if (!bis.add(bi)) {
+                    throw new IOException(
+                        "Existem funcionários com BI duplicado."
+                    );
+                }
+
+                if (!telefones.add(telefone)) {
+                    throw new IOException(
+                        "Existem funcionários com telefone duplicado."
+                    );
+                }
