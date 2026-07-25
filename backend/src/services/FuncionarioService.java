@@ -130,3 +130,27 @@ public class FuncionarioService {
         );
 
         String telefoneNormalizado = telefone.trim();
+
+
+         if (telefoneExiste(telefoneNormalizado, id)) {
+            throw new IllegalArgumentException(
+                "Este telefone já pertence a outro funcionário."
+            );
+        }
+
+        Funcionario atualizado = new Funcionario(
+            funcionario.getId(),
+            nome.trim(),
+            funcionario.getBi(),
+            cargo.trim(),
+            salario,
+            telefoneNormalizado,
+            turno.trim()
+        );
+
+        List<Funcionario> novosFuncionarios =
+            new ArrayList<>(funcionarios);
+
+        int indice = novosFuncionarios.indexOf(funcionario);
+
+        novosFuncionarios.set(indice, atualizado);
