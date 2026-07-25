@@ -114,3 +114,19 @@ public class FuncionarioService {
     ) throws IOException {
 
         Funcionario funcionario = procurarPorId(id);
+
+
+           if (funcionario == null) {
+            return null;
+        }
+
+        validarDados(
+            nome,
+            funcionario.getBi(),
+            cargo,
+            salario,
+            telefone,
+            turno
+        );
+
+        String telefoneNormalizado = telefone.trim();
