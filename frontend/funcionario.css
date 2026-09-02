@@ -53,3 +53,15 @@ button {
     align-items: center;
     gap: 13px;
 }
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: var(--gold);
+    color: white;
+    border-radius: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    font-weight: 700;
+}
