@@ -1,60 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#FAF9F6">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF9F6" />
     <title>Área do Funcionário — Gestão Hoteleira</title>
-    <link rel="stylesheet" href="funcionario.css">
+    <link rel="stylesheet" href="funcionario.css" />
     <script src="funcionario.js" defer></script>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <div class="app-container">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">H</div>
+          <div class="brand-text">
+            <h1>Gestão Hoteleira</h1>
+            <span>Área do Funcionário</span>
+          </div>
+        </div>
 
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-icon">H</div>
-                <div class="brand-text">
-                    <h1>Gestão Hoteleira</h1>
-                    <span>Área do Funcionário</span>
-                </div>
+        <button type="button" id="btnLogout" class="btn-logout">
+          Terminar sessão
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="welcome-section">
+          <div>
+            <span class="eyebrow">ÁREA PESSOAL</span>
+            <h2>Bem-vindo(a), <span id="welcomeName">Funcionário</span></h2>
+            <p>
+              Consulte os seus dados profissionais e o histórico de presenças.
+            </p>
+          </div>
+        </section>
+
+        <div id="globalMessage" class="message" role="alert" hidden></div>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">INFORMAÇÃO PROFISSIONAL</span>
+              <h3>O meu perfil</h3>
             </div>
+            <span class="section-icon">01</span>
+          </div>
 
-            <button type="button" id="btnLogout" class="btn-logout">
-                Terminar sessão
-            </button>
-        </header>
+          <div id="profileLoading" class="loading">
+            A carregar os seus dados...
+          </div>
 
-        <main class="main-content">
-
-            <section class="welcome-section">
-                <div>
-                    <span class="eyebrow">ÁREA PESSOAL</span>
-                    <h2>Bem-vindo(a), <span id="welcomeName">Funcionário</span></h2>
-                    <p>Consulte os seus dados profissionais e o histórico de presenças.</p>
-                </div>
-            </section>
-
-            <div id="globalMessage" class="message" role="alert" hidden></div>
-
-            <section class="section-card">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">INFORMAÇÃO PROFISSIONAL</span>
-                        <h3>O meu perfil</h3>
-                    </div>
-                    <span class="section-icon">01</span>
-                </div>
-
-                  <div id="profileLoading" class="loading">
-                    A carregar os seus dados...
-                </div>
-
-                 <div id="profileContent" class="profile-grid" hidden>
-
-                    <div class="profile-item">
-                        <span>Nome completo</span>
-                        <strong id="profileName">—</strong>
-                    </div>
+          <div id="profileContent" class="profile-grid" hidden>
+            <div class="profile-item">
+              <span>Nome completo</span>
+              <strong id="profileName">—</strong>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
