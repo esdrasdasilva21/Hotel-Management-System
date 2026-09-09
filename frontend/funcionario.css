@@ -94,3 +94,8 @@ button {
     background: var(--surface2);
     border-color: var(--gold);
 }
+.main-content {
+    width: min(1120px, 90%);
+    margin: 0 auto;
+    padding: 48px 0 30px;
+}
