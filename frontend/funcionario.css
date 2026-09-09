@@ -77,3 +77,15 @@ button {
     color: var(--muted);
     font-size: 11px;
 }
+
+.btn-logout {
+    padding: 10px 17px;
+    background: transparent;
+    color: var(--gold-dim);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
