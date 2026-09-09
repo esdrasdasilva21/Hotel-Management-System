@@ -89,3 +89,8 @@ button {
     font-weight: 600;
     transition: 0.2s ease;
 }
+
+.btn-logout:hover {
+    background: var(--surface2);
+    border-color: var(--gold);
+}
