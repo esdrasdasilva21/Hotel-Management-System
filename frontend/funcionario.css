@@ -106,3 +106,12 @@ button {
     justify-content: space-between;
     margin-bottom: 30px;
 }
+.welcome-section h2 span {
+    color: var(--gold);
+}
+
+.welcome-section p {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 13px;
+}
