@@ -99,3 +99,10 @@ button {
     margin: 0 auto;
     padding: 48px 0 30px;
 }
+
+.welcome-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
