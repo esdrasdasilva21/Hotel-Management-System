@@ -133,3 +133,7 @@ button {
     padding-bottom: 18px;
     border-bottom: 1px solid var(--border);
 }
+
+.section-heading .eyebrow {
+    margin-bottom: 4px;
+}
