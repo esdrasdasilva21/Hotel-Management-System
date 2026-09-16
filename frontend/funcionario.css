@@ -115,3 +115,12 @@ button {
     color: var(--muted);
     font-size: 13px;
 }
+
+.section-card {
+    margin-bottom: 24px;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
