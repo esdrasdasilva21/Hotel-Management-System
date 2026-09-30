@@ -185,3 +185,9 @@ button {
     font-size: 13px;
     font-weight: 700;
 }
+.loading {
+    padding: 25px 10px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+}
