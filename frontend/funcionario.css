@@ -262,5 +262,15 @@ tbody tr:hover {
     background: var(--danger-bg);
     border: 1px solid rgba(211, 47, 47, 0.15);
 }
+.message.success {
+    color: var(--success);
+    background: var(--success-bg);
+    border: 1px solid rgba(46, 125, 50, 0.15);
+}
 
-
+.footer {
+    padding: 18px 0;
+    color: var(--muted);
+    text-align: center;
+    font-size: 10px;
+}
