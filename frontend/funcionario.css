@@ -179,3 +179,9 @@ button {
     color: var(--muted);
     font-size: 11px;
 }
+.profile-item strong {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+}
