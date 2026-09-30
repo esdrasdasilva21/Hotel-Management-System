@@ -256,4 +256,11 @@ tbody tr:hover {
     text-align: center;
 }
 
+.message.error,
+.inline-message.error {
+    color: var(--danger);
+    background: var(--danger-bg);
+    border: 1px solid rgba(211, 47, 47, 0.15);
+}
+
 
