@@ -173,3 +173,9 @@ button {
     border-radius: 10px;
     overflow-wrap: anywhere;
 }
+.profile-item span {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
