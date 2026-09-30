@@ -230,3 +230,30 @@ tbody tr:last-child td {
 tbody tr:hover {
     background: rgba(245, 243, 240, 0.55);
 }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-present {
+    color: var(--success);
+    background: var(--success-bg);
+}
+
+.badge-absent {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.empty-state {
+    padding: 35px 15px;
+    text-align: center;
+}
+
+
