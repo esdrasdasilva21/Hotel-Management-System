@@ -165,3 +165,11 @@ button {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
 }
+.profile-item {
+    min-height: 88px;
+    padding: 17px;
+    background: var(--surface2);
+    border: 1px solid rgba(224, 190, 156, 0.2);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
