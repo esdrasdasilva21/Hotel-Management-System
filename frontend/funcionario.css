@@ -202,3 +202,31 @@ table {
     border-collapse: collapse;
     text-align: left;
 }
+
+thead {
+    background: var(--surface2);
+}
+
+th {
+    padding: 14px 16px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(245, 243, 240, 0.55);
+}
