@@ -16,3 +16,9 @@
     --muted: rgba(74, 59, 50, 0.6);
     --success: #2E7D32;
     }
+
+    * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
