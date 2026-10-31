@@ -34,3 +34,17 @@ body {
 button {
     font: inherit;
 }
+.app-container {
+    min-height: 100vh;
+}
+
+.topbar {
+    min-height: 76px;
+    padding: 14px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
