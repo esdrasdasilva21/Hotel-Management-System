@@ -30,3 +30,7 @@ body {
     font-size: 14px;
     line-height: 1.6;
 }
+
+button {
+    font: inherit;
+}
