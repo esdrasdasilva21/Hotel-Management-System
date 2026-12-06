@@ -55,6 +55,11 @@ function setLoginLoading(isLoading) {
     DOM.btnLogin.classList.toggle('loading', isLoading);
 
     DOM.btnLogin.disabled = isLoading;
+
+    DOM.btnLogin.setAttribute(
+        'aria-busy',
+        String(isLoading)
+    );
 }
 async function doLogin() {
     if (!validateDOM())
