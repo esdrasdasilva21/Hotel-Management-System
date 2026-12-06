@@ -53,11 +53,19 @@ async function doLogin() {
   btn.classList.add('loading');
 
   try {
-    const response = await fetch(`${API}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ usuario: u, senha: s })
-    });
+    const response = await fetch(
+    `${API_CONFIG.BASE_URL}${API_CONFIG.LOGIN_ENDPOINT}`,
+    {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            usuario: u,
+            senha: s
+        })
+    }
+);
 
     const data = await response.json();
 
