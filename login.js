@@ -51,6 +51,11 @@ function validateLoginFields(usuario, senha) {
     return isValid;
 }
 
+function setLoginLoading(isLoading) {
+    DOM.btnLogin.classList.toggle('loading', isLoading);
+
+    DOM.btnLogin.disabled = isLoading;
+}
 async function doLogin() {
     if (!validateDOM())
         return;
