@@ -16,9 +16,8 @@ let editingId = null;
 let toastTimer = null;
 
 // ══════════════════════════════════
-// SEGURANÇA — ESCAPAR HTML
-// ══════════════════════════════════
-
+// SEGURANÇA — ESCAPAR HTML.....................
+// ══════════════════════════════════  
 function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;',
