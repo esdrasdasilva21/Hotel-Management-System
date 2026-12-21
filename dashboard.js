@@ -1224,4 +1224,4 @@ document.addEventListener('keydown', event => {
         fecharConfirmDelete();
         fecharConfirmLimpar();
     }
-});
+})
