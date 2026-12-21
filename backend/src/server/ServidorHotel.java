@@ -1,10 +1,15 @@
+
 package backend.src.server;
 
+import backend.src.controllers.AuthController;
+import backend.src.services.AuthService;
 
 import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Executors;
@@ -21,54 +26,19 @@ public class ServidorHotel {
                 0
             );
 
-            servidor.createContext("/", exchange -> {
-                try {
-                    String caminho = exchange.getRequestURI().getPath();
+            // Serviços e controladores
+            AuthService authService = new AuthService();
+            AuthController authController =
+                new AuthController(authService);
 
-                    if (caminho.equals("/")) {
-                        caminho = "/index.html";
-                    }
+            // Endpoint de autenticação
+            servidor.createContext(
+                "/api/auth/login",
+                authController::login
+            );
 
-                    Path raiz = Path.of("frontend").toRealPath();
-                    Path ficheiro = raiz.resolve(
-                        caminho.substring(1)
-                    ).normalize();
-
-                    if (!ficheiro.startsWith(raiz)
-                            || !Files.isRegularFile(ficheiro)) {
-
-                        byte[] erro = "404 - Página não encontrada"
-                            .getBytes();
-
-                        exchange.sendResponseHeaders(404, erro.length);
-                        exchange.getResponseBody().write(erro);
-                        exchange.close();
-                        return;
-                    }
-
-                    String tipo = Files.probeContentType(ficheiro);
-
-                    if (tipo == null) {
-                        tipo = "application/octet-stream";
-                    }
-
-                    byte[] conteudo = Files.readAllBytes(ficheiro);
-
-                    exchange.getResponseHeaders().set(
-                        "Content-Type",
-                        tipo + (tipo.startsWith("text/")
-                            ? "; charset=UTF-8" : "")
-                    );
-
-                    exchange.sendResponseHeaders(200, conteudo.length);
-                    exchange.getResponseBody().write(conteudo);
-
-                } catch (IOException e) {
-                    e.printStackTrace();
-                } finally {
-                    exchange.close();
-                }
-            });
+            // Servir frontend
+            servidor.createContext("/", ServidorHotel::servirFrontend);
 
             servidor.setExecutor(
                 Executors.newFixedThreadPool(10)
@@ -83,11 +53,111 @@ public class ServidorHotel {
             System.out.println(
                 "Endereço: http://localhost:" + PORTA
             );
+            System.out.println(
+                "API de login: http://localhost:" +
+                PORTA + "/api/auth/login"
+            );
 
         } catch (IOException e) {
             System.err.println(
                 "Erro ao iniciar servidor: " + e.getMessage()
             );
         }
+    }
+
+    private static void servirFrontend(HttpExchange exchange)
+            throws IOException {
+
+        try {
+            String metodo = exchange.getRequestMethod();
+
+            if (!"GET".equalsIgnoreCase(metodo)
+                    && !"HEAD".equalsIgnoreCase(metodo)) {
+                responderTexto(
+                    exchange,
+                    405,
+                    "Método não permitido."
+                );
+                return;
+            }
+
+            String caminho = exchange.getRequestURI().getPath();
+
+            if (caminho.equals("/")) {
+                caminho = "/index.html";
+            }
+
+            Path raiz = Path.of("frontend").toRealPath();
+
+            Path ficheiro = raiz.resolve(
+                caminho.substring(1)
+            ).normalize();
+
+            if (!ficheiro.startsWith(raiz)
+                    || !Files.isRegularFile(ficheiro)) {
+
+                responderTexto(
+                    exchange,
+                    404,
+                    "404 - Página não encontrada."
+                );
+                return;
+            }
+
+            String tipo = Files.probeContentType(ficheiro);
+
+            if (tipo == null) {
+                tipo = "application/octet-stream";
+            }
+
+            byte[] conteudo = Files.readAllBytes(ficheiro);
+
+            exchange.getResponseHeaders().set(
+                "Content-Type",
+                tipo + (tipo.startsWith("text/")
+                    ? "; charset=UTF-8" : "")
+            );
+
+            if ("HEAD".equalsIgnoreCase(metodo)) {
+                exchange.sendResponseHeaders(200, -1);
+                return;
+            }
+
+            exchange.sendResponseHeaders(200, conteudo.length);
+
+            exchange.getResponseBody().write(conteudo);
+
+        } catch (IOException e) {
+            System.err.println(
+                "Erro ao servir frontend: " + e.getMessage()
+            );
+
+            if (exchange.getResponseCode() == -1) {
+                responderTexto(
+                    exchange,
+                    500,
+                    "Erro interno do servidor."
+                );
+            }
+        } finally {
+            exchange.close();
+        }
+    }
+
+    private static void responderTexto(
+            HttpExchange exchange,
+            int status,
+            String mensagem
+    ) throws IOException {
+
+        byte[] conteudo = mensagem.getBytes(StandardCharsets.UTF_8);
+
+        exchange.getResponseHeaders().set(
+            "Content-Type",
+            "text/plain; charset=UTF-8"
+        );
+
+        exchange.sendResponseHeaders(status, conteudo.length);
+        exchange.getResponseBody().write(conteudo);
     }
 }
