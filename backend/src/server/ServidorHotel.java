@@ -3,9 +3,11 @@ package backend.src.server;
 
 import backend.src.controllers.AuthController;
 import backend.src.controllers.FuncionarioController;
+import backend.src.controllers.PresencaController;
 
 import backend.src.services.AuthService;
 import backend.src.services.FuncionarioService;
+import backend.src.services.PresencaService;
 
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpExchange;
@@ -35,6 +37,9 @@ public class ServidorHotel {
             FuncionarioService funcionarioService =
                 new FuncionarioService();
 
+            PresencaService presencaService =
+                new PresencaService(funcionarioService);
+
             // Controladores
             AuthController authController =
                 new AuthController(authService);
@@ -42,6 +47,12 @@ public class ServidorHotel {
             FuncionarioController funcionarioController =
                 new FuncionarioController(
                     funcionarioService,
+                    authService
+                );
+
+            PresencaController presencaController =
+                new PresencaController(
+                    presencaService,
                     authService
                 );
 
@@ -55,6 +66,12 @@ public class ServidorHotel {
             servidor.createContext(
                 "/api/funcionarios",
                 funcionarioController::tratarPedido
+            );
+
+            // API de presenças
+            servidor.createContext(
+                "/api/presencas",
+                presencaController::tratarPedido
             );
 
             // Frontend
@@ -76,12 +93,9 @@ public class ServidorHotel {
             System.out.println(
                 "Frontend: http://localhost:" + PORTA
             );
-            System.out.println(
-                "API Login: /api/auth/login"
-            );
-            System.out.println(
-                "API Funcionários: /api/funcionarios"
-            );
+            System.out.println("API Login: /api/auth/login");
+            System.out.println("API Funcionários: /api/funcionarios");
+            System.out.println("API Presenças: /api/presencas");
 
         } catch (IOException e) {
             System.err.println(
