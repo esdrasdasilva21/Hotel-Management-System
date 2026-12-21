@@ -166,7 +166,7 @@ public class RelatorioService {
         StringBuilder referenciasPaginas = new StringBuilder();
 
         for (int i = 0; i < totalPaginas; i++) {
-            int idPagina = 3 + (i * 2);
+           int idPagina = 5 + (i * 2);
 
             referenciasPaginas.append(idPagina)
                 .append(" 0 R ");
