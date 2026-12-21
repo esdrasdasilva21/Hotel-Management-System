@@ -1,0 +1,10 @@
+# Java compiled files
+*.class
+backend/out/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
