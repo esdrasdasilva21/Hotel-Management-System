@@ -831,41 +831,67 @@ private void desenharLinhaTabela(
     // TEXTO COM LARGURA LIMITADA
     // =========================================================
 
-    private void textoAjustado(
-            PDPageContentStream stream,
-            PDType0Font fonte,
-            float tamanho,
-            float x,
-            float y,
-            float larguraMaxima,
-            PDColor cor,
-            String valor
-    ) throws IOException {
+   
+private void textoAjustado(
+        PDPageContentStream stream,
+        PDType0Font fonte,
+        float tamanho,
+        float x,
+        float y,
+        float larguraMaxima,
+        PDColor cor,
+        String valor
+) throws IOException {
 
-        String texto = valor == null ? "" : valor;
+    String original = valor == null ? "" : valor;
+    String ajustado = original;
 
-        while (
-            !texto.isEmpty()
-            && fonte.getStringWidth(texto) * tamanho / 1000
-                > larguraMaxima
-        ) {
+    float larguraOriginal =
+        fonte.getStringWidth(original) * tamanho / 1000;
 
-            texto = texto.substring(
-                0,
-                texto.length() - 1
-            );
+    if (larguraOriginal > larguraMaxima) {
+
+        String reticencias = "…";
+
+        float larguraReticencias =
+            fonte.getStringWidth(reticencias) * tamanho / 1000;
+
+        if (larguraReticencias > larguraMaxima) {
+            ajustado = "";
+        } else {
+
+            ajustado = reticencias;
+            int fim = original.length();
+
+            while (fim > 0) {
+
+                String candidato =
+                    original.substring(0, fim) + reticencias;
+
+                float larguraCandidato =
+                    fonte.getStringWidth(candidato) * tamanho / 1000;
+
+                if (larguraCandidato <= larguraMaxima) {
+                    ajustado = candidato;
+                    break;
+                }
+
+                fim = original.offsetByCodePoints(fim, -1);
+            }
         }
-
-        texto(
-            stream,
-            fonte,
-            tamanho,
-            x,
-            y,
-            cor,
-            texto
-        );
     }
+
+    texto(
+        stream,
+        fonte,
+        tamanho,
+        x,
+        y,
+        cor,
+        ajustado
+    );
+}
+
 
     // =========================================================
     // DESENHO DE CAIXAS
