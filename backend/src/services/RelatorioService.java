@@ -866,53 +866,77 @@ public class RelatorioService {
     // QUEBRA DE TEXTO
     // =========================================================
 
-    private List<String> quebrarTexto(
-            PDType0Font fonte,
-            float tamanho,
-            String conteudo,
-            float larguraMaxima
-    ) throws IOException {
+    
+private List<String> quebrarTexto(
+        PDType0Font fonte,
+        float tamanho,
+        String conteudo,
+        float larguraMaxima
+) throws IOException {
 
-        List<String> linhas = new ArrayList<>();
+    List<String> linhas = new ArrayList<>();
 
-        if (conteudo == null || conteudo.isBlank()) {
-            linhas.add("-");
-            return linhas;
-        }
+    if (conteudo == null || conteudo.isBlank()) {
+        linhas.add("-");
+        return linhas;
+    }
 
-        StringBuilder atual = new StringBuilder();
+    StringBuilder atual = new StringBuilder();
 
-        for (String palavra : conteudo.split("\\s+")) {
+    for (String palavra : conteudo.split("\\s+")) {
 
-            String tentativa = atual.length() == 0
-                ? palavra
-                : atual + " " + palavra;
+        String tentativa = atual.length() == 0
+            ? palavra
+            : atual + " " + palavra;
 
-            float largura =
-                fonte.getStringWidth(tentativa)
-                * tamanho / 1000;
+        float largura =
+            fonte.getStringWidth(tentativa)
+            * tamanho / 1000;
 
-            if (
-                largura > larguraMaxima
-                && atual.length() > 0
-            ) {
-
-                linhas.add(atual.toString());
-
-                atual = new StringBuilder(palavra);
-
-            } else {
-
-                atual = new StringBuilder(tentativa);
-            }
+        if (largura <= larguraMaxima) {
+            atual = new StringBuilder(tentativa);
+            continue;
         }
 
         if (atual.length() > 0) {
             linhas.add(atual.toString());
+            atual.setLength(0);
         }
 
-        return linhas;
+        // Divide palavras que ultrapassam a largura da coluna.
+        StringBuilder fragmento = new StringBuilder();
+
+        for (int i = 0; i < palavra.length(); i++) {
+
+            char caractere = palavra.charAt(i);
+
+            String teste = fragmento.toString() + caractere;
+
+            float larguraFragmento =
+                fonte.getStringWidth(teste)
+                * tamanho / 1000;
+
+            if (
+                larguraFragmento > larguraMaxima
+                && fragmento.length() > 0
+            ) {
+                linhas.add(fragmento.toString());
+                fragmento.setLength(0);
+            }
+
+            fragmento.append(caractere);
+        }
+
+        atual.append(fragmento);
     }
+
+    if (atual.length() > 0) {
+        linhas.add(atual.toString());
+    }
+
+    return linhas;
+}
+
 
     // =========================================================
     // FORMATAÇÃO DE DADOS
