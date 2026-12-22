@@ -4,9 +4,20 @@ package backend.src.services;
 import backend.src.models.Funcionario;
 import backend.src.models.Presenca;
 
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.pdmodel.graphics.color.PDColor;
+import org.apache.pdfbox.pdmodel.graphics.color.PDDeviceRGB;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -18,7 +29,56 @@ public class RelatorioService {
     private final FuncionarioService funcionarioService;
     private final PresencaService presencaService;
 
-    private static final int LINHAS_POR_PAGINA = 45;
+    private static final float LARGURA = PDRectangle.A4.getWidth();
+    private static final float ALTURA = PDRectangle.A4.getHeight();
+
+    private static final float MARGEM = 40;
+    private static final float LARGURA_UTIL = LARGURA - (MARGEM * 2);
+    private static final float LIMITE_INFERIOR = 65;
+
+    private static final float ESPACAMENTO = 8;
+
+    private static final PDColor AZUL_ESCURO =
+        new PDColor(
+            new float[]{0.08f, 0.16f, 0.29f},
+            PDDeviceRGB.INSTANCE
+        );
+
+    private static final PDColor AZUL =
+        new PDColor(
+            new float[]{0.13f, 0.32f, 0.55f},
+            PDDeviceRGB.INSTANCE
+        );
+
+    private static final PDColor AZUL_CLARO =
+        new PDColor(
+            new float[]{0.91f, 0.94f, 0.98f},
+            PDDeviceRGB.INSTANCE
+        );
+
+    private static final PDColor CINZA =
+        new PDColor(
+            new float[]{0.40f, 0.44f, 0.50f},
+            PDDeviceRGB.INSTANCE
+        );
+
+    private static final PDColor CINZA_CLARO =
+        new PDColor(
+            new float[]{0.95f, 0.96f, 0.97f},
+            PDDeviceRGB.INSTANCE
+        );
+
+    private static final PDColor BRANCO =
+        new PDColor(
+            new float[]{1f, 1f, 1f},
+            PDDeviceRGB.INSTANCE
+        );
+
+    private static final PDColor PRETO =
+        new PDColor(
+            new float[]{0.12f, 0.14f, 0.17f},
+            PDDeviceRGB.INSTANCE
+        );
 
     public RelatorioService(
             FuncionarioService funcionarioService,
@@ -28,13 +88,14 @@ public class RelatorioService {
         this.presencaService = presencaService;
     }
 
+    // =========================================================
+    // GERAÇÃO DO RELATÓRIO
+    // =========================================================
+
     public byte[] gerarPDF() throws IOException {
 
-        List<Funcionario> funcionarios =
-            funcionarioService.listar();
-
-        List<Presenca> presencas =
-            presencaService.listar();
+        List<Funcionario> funcionarios = funcionarioService.listar();
+        List<Presenca> presencas = presencaService.listar();
 
         long totalPresentes = presencas.stream()
             .filter(p -> "Presente".equals(p.getEstado()))
@@ -44,297 +105,1011 @@ public class RelatorioService {
             .filter(p -> "Faltou".equals(p.getEstado()))
             .count();
 
-        double assiduidade = presencas.isEmpty()
+        double taxaAssiduidade = presencas.isEmpty()
             ? 0
             : (totalPresentes * 100.0) / presencas.size();
 
-        List<String> linhas = new ArrayList<>();
+        LocalDateTime agora = LocalDateTime.now();
 
-        linhas.add("HOTEL MANAGEMENT SYSTEM");
-        linhas.add("RELATORIO GERAL DO HOTEL");
-        linhas.add("");
+        try (
+            PDDocument documento = new PDDocument();
+            ByteArrayOutputStream saida = new ByteArrayOutputStream()
+        ) {
 
-        linhas.add("Data de emissao: " +
-            LocalDateTime.now().format(
-                DateTimeFormatter.ofPattern(
-                    "dd/MM/yyyy HH:mm:ss"
+            Path pastaFontes = Path.of(
+                "backend",
+                "resources",
+                "fonts"
+            );
+
+            PDType0Font fonteNormal;
+            PDType0Font fonteNegrito;
+
+            try (
+                InputStream entradaNormal = Files.newInputStream(
+                    pastaFontes.resolve("arial.ttf")
+                );
+                InputStream entradaNegrito = Files.newInputStream(
+                    pastaFontes.resolve("arialbd.ttf")
                 )
+            ) {
+
+                fonteNormal = PDType0Font.load(
+                    documento,
+                    entradaNormal
+                );
+
+                fonteNegrito = PDType0Font.load(
+                    documento,
+                    entradaNegrito
+                );
+            }
+
+            documento.getDocumentInformation().setTitle(
+                "Relatório Geral do Hotel"
+            );
+
+            documento.getDocumentInformation().setAuthor(
+                "Hotel Management System"
+            );
+
+            documento.getDocumentInformation().setSubject(
+                "Relatório de funcionários e assiduidade"
+            );
+
+            GerenciadorPaginas paginas = new GerenciadorPaginas(
+                documento,
+                fonteNormal,
+                fonteNegrito
+            );
+
+            desenharTitulo(paginas, agora);
+
+            desenharResumo(
+                paginas,
+                funcionarios.size(),
+                presencas.size(),
+                totalPresentes,
+                totalFaltas,
+                taxaAssiduidade
+            );
+
+            desenharTabelaFuncionarios(
+                paginas,
+                funcionarios
+            );
+
+            desenharTabelaPresencas(
+                paginas,
+                presencas
+            );
+
+            paginas.fecharPaginaAtual();
+
+            desenharRodapes(
+                documento,
+                fonteNormal
+            );
+
+            documento.save(saida);
+
+            return saida.toByteArray();
+        }
+    }
+
+    // =========================================================
+    // TÍTULO DO RELATÓRIO
+    // =========================================================
+
+    private void desenharTitulo(
+            GerenciadorPaginas paginas,
+            LocalDateTime data
+    ) throws IOException {
+
+        paginas.garantirEspaco(105);
+
+        float y = paginas.getY();
+
+        texto(
+            paginas.stream(),
+            paginas.negrito(),
+            17,
+            MARGEM,
+            y,
+            AZUL_ESCURO,
+            "RELATÓRIO GERAL DO HOTEL"
+        );
+
+        y -= 23;
+
+        texto(
+            paginas.stream(),
+            paginas.normal(),
+            9,
+            MARGEM,
+            y,
+            CINZA,
+            "Hotel Management System | Gestão e controlo operacional"
+        );
+
+        y -= 19;
+
+        String emissao = data.format(
+            DateTimeFormatter.ofPattern(
+                "dd/MM/yyyy 'às' HH:mm"
             )
         );
 
-        linhas.add("");
-        linhas.add("RESUMO GERAL");
-        linhas.add("-----------------------------------------------");
+        texto(
+            paginas.stream(),
+            paginas.normal(),
+            9,
+            MARGEM,
+            y,
+            CINZA,
+            "Data de emissão: " + emissao
+        );
 
-        linhas.add("Total de funcionarios: " + funcionarios.size());
-        linhas.add("Total de registos: " + presencas.size());
-        linhas.add("Presencas: " + totalPresentes);
-        linhas.add("Faltas: " + totalFaltas);
+        linha(
+            paginas.stream(),
+            MARGEM,
+            y - 10,
+            LARGURA_UTIL,
+            AZUL
+        );
 
-        linhas.add(String.format(
-            Locale.US,
-            "Taxa de presenca: %.2f%%",
-            assiduidade
-        ));
-
-        linhas.add("");
-        linhas.add("LISTA DE FUNCIONARIOS");
-        linhas.add("-----------------------------------------------");
-
-        if (funcionarios.isEmpty()) {
-            linhas.add("Nenhum funcionario registado.");
-        } else {
-            for (Funcionario f : funcionarios) {
-
-                linhas.add(
-                    "ID: " + f.getId()
-                    + " | Nome: " + f.getNome()
-                );
-
-                linhas.add(
-                    "Cargo: " + f.getCargo()
-                    + " | BI: " + f.getBi()
-                );
-
-                linhas.add(
-                    "Telefone: " + f.getTelefone()
-                    + " | Turno: " + f.getTurno()
-                );
-
-                linhas.add(String.format(
-                    Locale.US,
-                    "Salario: %.2f AOA",
-                    f.getSalario()
-                ));
-
-                linhas.add("");
-            }
-        }
-
-        linhas.add("");
-        linhas.add("HISTORICO DE PRESENCAS");
-        linhas.add("-----------------------------------------------");
-
-        if (presencas.isEmpty()) {
-            linhas.add("Nenhum registo de presenca encontrado.");
-        } else {
-            for (Presenca p : presencas) {
-
-                linhas.add(
-                    "Funcionario: " + p.getNomeFuncionario()
-                );
-
-                linhas.add(
-                    "ID: " + p.getIdFuncionario()
-                    + " | Estado: " + p.getEstado()
-                );
-
-                linhas.add("Data: " + p.getDataHora());
-                linhas.add("");
-            }
-        }
-
-        return criarDocumentoPDF(linhas);
+        paginas.setY(y - 30);
     }
 
-    private byte[] criarDocumentoPDF(
-            List<String> linhas
+    // =========================================================
+    // RESUMO EXECUTIVO
+    // =========================================================
+
+    private void desenharResumo(
+            GerenciadorPaginas paginas,
+            int funcionarios,
+            int registos,
+            long presentes,
+            long faltas,
+            double taxa
     ) throws IOException {
 
-        List<List<String>> paginas = new ArrayList<>();
+        paginas.garantirEspaco(100);
 
-        for (int i = 0; i < linhas.size(); i += LINHAS_POR_PAGINA) {
+        texto(
+            paginas.stream(),
+            paginas.negrito(),
+            11,
+            MARGEM,
+            paginas.getY(),
+            AZUL_ESCURO,
+            "RESUMO EXECUTIVO"
+        );
 
-            paginas.add(
-                linhas.subList(
-                    i,
-                    Math.min(i + LINHAS_POR_PAGINA, linhas.size())
-                )
+        paginas.setY(paginas.getY() - 17);
+
+        float larguraCartao =
+            (LARGURA_UTIL - 3 * ESPACAMENTO) / 4;
+
+        float alturaCartao = 55;
+
+        String[] valores = {
+            String.valueOf(funcionarios),
+            String.valueOf(registos),
+            String.valueOf(presentes),
+            String.format(Locale.US, "%.1f%%", taxa)
+        };
+
+        String[] etiquetas = {
+            "Funcionários",
+            "Registos",
+            "Presenças",
+            "Assiduidade"
+        };
+
+        for (int i = 0; i < 4; i++) {
+
+            float x = MARGEM
+                + i * (larguraCartao + ESPACAMENTO);
+
+            float y = paginas.getY();
+
+            caixa(
+                paginas.stream(),
+                x,
+                y - alturaCartao,
+                larguraCartao,
+                alturaCartao,
+                AZUL_CLARO
+            );
+
+            texto(
+                paginas.stream(),
+                paginas.negrito(),
+                16,
+                x + 9,
+                y - 23,
+                AZUL_ESCURO,
+                valores[i]
+            );
+
+            texto(
+                paginas.stream(),
+                paginas.normal(),
+                7.5f,
+                x + 9,
+                y - 40,
+                CINZA,
+                etiquetas[i]
             );
         }
 
-        if (paginas.isEmpty()) {
-            paginas.add(List.of("Relatorio vazio."));
-        }
-
-        int totalPaginas = paginas.size();
-
-        List<String> objetos = new ArrayList<>();
-
-        objetos.add("<< /Type /Catalog /Pages 2 0 R >>");
-
-        StringBuilder referenciasPaginas = new StringBuilder();
-
-        for (int i = 0; i < totalPaginas; i++) {
-           int idPagina = 5 + (i * 2);
-
-            referenciasPaginas.append(idPagina)
-                .append(" 0 R ");
-        }
-
-        objetos.add(
-            "<< /Type /Pages /Kids ["
-            + referenciasPaginas
-            + "] /Count "
-            + totalPaginas
-            + " >>"
+        paginas.setY(
+            paginas.getY() - alturaCartao - 23
         );
 
-        objetos.add(
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+        texto(
+            paginas.stream(),
+            paginas.normal(),
+            9,
+            MARGEM,
+            paginas.getY(),
+            PRETO,
+            "Total de faltas registadas: " + faltas
         );
 
-        objetos.add(
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"
+        paginas.setY(paginas.getY() - 25);
+    }
+
+    // =========================================================
+    // TABELA DE FUNCIONÁRIOS
+    // =========================================================
+
+    private void desenharTabelaFuncionarios(
+            GerenciadorPaginas paginas,
+            List<Funcionario> funcionarios
+    ) throws IOException {
+
+        String[] cabecalhos = {
+            "ID",
+            "Nome",
+            "Cargo",
+            "BI",
+            "Telefone",
+            "Turno",
+            "Salário (AOA)"
+        };
+
+        float[] larguras = {
+            25, 105, 75, 85, 72, 65, 88
+        };
+
+        tituloSecao(
+            paginas,
+            "01. LISTA DE FUNCIONÁRIOS"
         );
 
-        for (int i = 0; i < totalPaginas; i++) {
+        desenharCabecalhoTabela(
+            paginas,
+            cabecalhos,
+            larguras
+        );
 
-           int idPagina = 5 + (i * 2);
-            int idConteudo = idPagina + 1;
+        if (funcionarios.isEmpty()) {
 
-            objetos.add(
-                "<< /Type /Page /Parent 2 0 R "
-                + "/MediaBox [0 0 595 842] "
-                + "/Resources << /Font << "
-                + "/F1 3 0 R /F2 4 0 R "
-                + ">> >> "
-                + "/Contents "
-                + idConteudo
-                + " 0 R >>"
+            desenharMensagemVazia(
+                paginas,
+                "Não existem funcionários registados."
             );
 
-            StringBuilder conteudo = new StringBuilder();
+            return;
+        }
 
-            conteudo.append("BT\n");
-            conteudo.append("/F2 16 Tf\n");
-            conteudo.append("50 800 Td\n");
-            conteudo.append("(HOTEL MANAGEMENT SYSTEM) Tj\n");
+        for (Funcionario funcionario : funcionarios) {
 
-            conteudo.append("/F1 9 Tf\n");
+            String[] dados = {
+                String.valueOf(funcionario.getId()),
+                valor(funcionario.getNome()),
+                valor(funcionario.getCargo()),
+                valor(funcionario.getBi()),
+                valor(funcionario.getTelefone()),
+                valor(funcionario.getTurno()),
+                formatarMoeda(funcionario.getSalario())
+            };
 
-            int posicao = 0;
+            desenharLinhaTabela(
+                paginas,
+                dados,
+                cabecalhos,
+                larguras
+            );
+        }
 
-            for (String linha : paginas.get(i)) {
+        paginas.setY(paginas.getY() - 25);
+    }
 
-                if (posicao == 0) {
-                    conteudo.append("0 -30 Td\n");
-                } else {
-                    conteudo.append("0 -15 Td\n");
-                }
+    // =========================================================
+    // TABELA DE PRESENÇAS
+    // =========================================================
 
-                conteudo.append("(")
-                    .append(escaparPDF(limitar(linha, 95)))
-                    .append(") Tj\n");
+    private void desenharTabelaPresencas(
+            GerenciadorPaginas paginas,
+            List<Presenca> presencas
+    ) throws IOException {
 
-                posicao++;
+        String[] cabecalhos = {
+            "ID",
+            "Funcionário",
+            "ID Func.",
+            "Estado",
+            "Data e hora"
+        };
+
+        float[] larguras = {
+            35, 165, 65, 85, 165
+        };
+
+        tituloSecao(
+            paginas,
+            "02. HISTÓRICO DE PRESENÇAS"
+        );
+
+        desenharCabecalhoTabela(
+            paginas,
+            cabecalhos,
+            larguras
+        );
+
+        if (presencas.isEmpty()) {
+
+            desenharMensagemVazia(
+                paginas,
+                "Não existem registos de presença."
+            );
+
+            return;
+        }
+
+        for (Presenca presenca : presencas) {
+
+            String[] dados = {
+                String.valueOf(presenca.getId()),
+                valor(presenca.getNomeFuncionario()),
+                String.valueOf(presenca.getIdFuncionario()),
+                valor(presenca.getEstado()),
+                formatarData(presenca.getDataHora())
+            };
+
+            desenharLinhaTabela(
+                paginas,
+                dados,
+                cabecalhos,
+                larguras
+            );
+        }
+    }
+
+    // =========================================================
+    // TÍTULOS DAS SECÇÕES
+    // =========================================================
+
+    private void tituloSecao(
+            GerenciadorPaginas paginas,
+            String titulo
+    ) throws IOException {
+
+        // Reserva espaço para o título e o cabeçalho da tabela.
+        paginas.garantirEspaco(65);
+
+        texto(
+            paginas.stream(),
+            paginas.negrito(),
+            11,
+            MARGEM,
+            paginas.getY(),
+            AZUL_ESCURO,
+            titulo
+        );
+
+        paginas.setY(paginas.getY() - 17);
+    }
+
+    // =========================================================
+    // CABEÇALHO DA TABELA
+    // =========================================================
+
+    private void desenharCabecalhoTabela(
+            GerenciadorPaginas paginas,
+            String[] cabecalhos,
+            float[] larguras
+    ) throws IOException {
+
+        float alturaLinha = 25;
+
+        paginas.garantirEspaco(alturaLinha + 5);
+
+        float x = MARGEM;
+        float y = paginas.getY();
+
+        caixa(
+            paginas.stream(),
+            MARGEM,
+            y - alturaLinha,
+            LARGURA_UTIL,
+            alturaLinha,
+            AZUL_ESCURO
+        );
+
+        for (int i = 0; i < cabecalhos.length; i++) {
+
+            textoAjustado(
+                paginas.stream(),
+                paginas.negrito(),
+                7.5f,
+                x + 5,
+                y - 16,
+                larguras[i] - 9,
+                BRANCO,
+                cabecalhos[i]
+            );
+
+            x += larguras[i];
+        }
+
+        paginas.setY(y - alturaLinha);
+    }
+
+    // =========================================================
+    // LINHAS DA TABELA
+    // =========================================================
+
+    private void desenharLinhaTabela(
+            GerenciadorPaginas paginas,
+            String[] dados,
+            String[] cabecalhos,
+            float[] larguras
+    ) throws IOException {
+
+        List<List<String>> celulas = new ArrayList<>();
+
+        float alturaTexto = 9.5f;
+        float padding = 7;
+
+        int maxLinhas = 1;
+
+        // Prepara o conteúdo de cada célula.
+        for (int i = 0; i < dados.length; i++) {
+
+            List<String> linhas = quebrarTexto(
+                paginas.normal(),
+                7.5f,
+                dados[i],
+                larguras[i] - 10
+            );
+
+            celulas.add(linhas);
+
+            maxLinhas = Math.max(
+                maxLinhas,
+                linhas.size()
+            );
+        }
+
+        float alturaLinha = Math.max(
+            23,
+            (maxLinhas * alturaTexto) + padding * 2
+        );
+
+        int paginaAnterior = paginas.numeroPagina();
+
+        // Reserva espaço para a linha e para um possível cabeçalho.
+        paginas.garantirEspaco(alturaLinha + 30);
+
+        // Se mudou de página, repete o cabeçalho.
+        if (paginas.numeroPagina() != paginaAnterior) {
+
+            desenharCabecalhoTabela(
+                paginas,
+                cabecalhos,
+                larguras
+            );
+        }
+
+        float x = MARGEM;
+        float y = paginas.getY();
+
+        PDColor corFundo =
+            paginas.numeroLinha() % 2 == 0
+                ? CINZA_CLARO
+                : BRANCO;
+
+        caixa(
+            paginas.stream(),
+            MARGEM,
+            y - alturaLinha,
+            LARGURA_UTIL,
+            alturaLinha,
+            corFundo
+        );
+
+        // Desenha o conteúdo de cada célula.
+        for (int i = 0; i < dados.length; i++) {
+
+            float posicaoY = y - 14;
+
+            for (String linha : celulas.get(i)) {
+
+                texto(
+                    paginas.stream(),
+                    paginas.normal(),
+                    7.5f,
+                    x + 5,
+                    posicaoY,
+                    PRETO,
+                    linha
+                );
+
+                posicaoY -= alturaTexto;
             }
 
-            conteudo.append("ET\n");
-
-            conteudo.append("BT\n");
-            conteudo.append("/F1 8 Tf\n");
-            conteudo.append("480 25 Td\n");
-            conteudo.append("(Pagina ")
-                .append(i + 1)
-                .append(" de ")
-                .append(totalPaginas)
-                .append(") Tj\n");
-            conteudo.append("ET\n");
-
-            byte[] bytes = conteudo.toString()
-                .getBytes(StandardCharsets.ISO_8859_1);
-
-            objetos.add(
-                "<< /Length "
-                + bytes.length
-                + " >>\nstream\n"
-                + conteudo
-                + "endstream"
-            );
+            x += larguras[i];
         }
 
-        ByteArrayOutputStream pdf =
-            new ByteArrayOutputStream();
+        paginas.incrementarLinha();
 
-        pdf.write("%PDF-1.4\n".getBytes(StandardCharsets.US_ASCII));
-
-        List<Integer> offsets = new ArrayList<>();
-
-        offsets.add(0);
-
-        for (int i = 0; i < objetos.size(); i++) {
-
-            offsets.add(pdf.size());
-
-            String objeto =
-                (i + 1) + " 0 obj\n"
-                + objetos.get(i)
-                + "\nendobj\n";
-
-            pdf.write(
-                objeto.getBytes(StandardCharsets.ISO_8859_1)
-            );
-        }
-
-        int inicioXref = pdf.size();
-
-        pdf.write(
-            ("xref\n0 " + (objetos.size() + 1) + "\n")
-                .getBytes(StandardCharsets.US_ASCII)
-        );
-
-        pdf.write(
-            "0000000000 65535 f \n"
-                .getBytes(StandardCharsets.US_ASCII)
-        );
-
-        for (int i = 1; i < offsets.size(); i++) {
-
-            String offset = String.format(
-                Locale.US,
-                "%010d 00000 n \n",
-                offsets.get(i)
-            );
-
-            pdf.write(
-                offset.getBytes(StandardCharsets.US_ASCII)
-            );
-        }
-
-        pdf.write(
-            ("trailer\n<< /Size "
-                + (objetos.size() + 1)
-                + " /Root 1 0 R >>\n"
-                + "startxref\n"
-                + inicioXref
-                + "\n%%EOF")
-                .getBytes(StandardCharsets.US_ASCII)
-        );
-
-        return pdf.toByteArray();
+        paginas.setY(y - alturaLinha);
     }
 
-    private String escaparPDF(String texto) {
+    // =========================================================
+    // MENSAGENS DE TABELAS VAZIAS
+    // =========================================================
 
-        return texto
-            .replace("\\", "\\\\")
-            .replace("(", "\\(")
-            .replace(")", "\\)")
-            .replace("\r", " ")
-            .replace("\n", " ");
+    private void desenharMensagemVazia(
+            GerenciadorPaginas paginas,
+            String mensagem
+    ) throws IOException {
+
+        paginas.garantirEspaco(35);
+
+        texto(
+            paginas.stream(),
+            paginas.normal(),
+            9,
+            MARGEM + 5,
+            paginas.getY() - 15,
+            CINZA,
+            mensagem
+        );
+
+        paginas.setY(paginas.getY() - 35);
     }
 
-    private String limitar(String texto, int tamanho) {
+    // =========================================================
+    // RODAPÉS E NUMERAÇÃO
+    // =========================================================
 
-        if (texto == null) {
-            return "";
+    private void desenharRodapes(
+            PDDocument documento,
+            PDType0Font fonte
+    ) throws IOException {
+
+        int total = documento.getNumberOfPages();
+
+        for (int i = 0; i < total; i++) {
+
+            PDPage pagina = documento.getPage(i);
+
+            try (
+                PDPageContentStream stream =
+                    new PDPageContentStream(
+                        documento,
+                        pagina,
+                        PDPageContentStream.AppendMode.APPEND,
+                        true,
+                        true
+                    )
+            ) {
+
+                linha(
+                    stream,
+                    MARGEM,
+                    48,
+                    LARGURA_UTIL,
+                    CINZA
+                );
+
+                texto(
+                    stream,
+                    fonte,
+                    7.5f,
+                    MARGEM,
+                    34,
+                    CINZA,
+                    "Hotel Management System | Documento gerado automaticamente"
+                );
+
+                String numeracao =
+                    "Página " + (i + 1) + " de " + total;
+
+                float larguraTexto =
+                    fonte.getStringWidth(numeracao)
+                    * 7.5f / 1000;
+
+                texto(
+                    stream,
+                    fonte,
+                    7.5f,
+                    LARGURA - MARGEM - larguraTexto,
+                    34,
+                    CINZA,
+                    numeracao
+                );
+            }
+        }
+    }
+
+    // =========================================================
+    // DESENHO DE TEXTO
+    // =========================================================
+
+    private void texto(
+            PDPageContentStream stream,
+            PDType0Font fonte,
+            float tamanho,
+            float x,
+            float y,
+            PDColor cor,
+            String valor
+    ) throws IOException {
+
+        stream.beginText();
+
+        stream.setFont(fonte, tamanho);
+        stream.setNonStrokingColor(cor);
+
+        stream.newLineAtOffset(x, y);
+
+        stream.showText(
+            valor == null ? "" : valor
+        );
+
+        stream.endText();
+    }
+
+    // =========================================================
+    // TEXTO COM LARGURA LIMITADA
+    // =========================================================
+
+    private void textoAjustado(
+            PDPageContentStream stream,
+            PDType0Font fonte,
+            float tamanho,
+            float x,
+            float y,
+            float larguraMaxima,
+            PDColor cor,
+            String valor
+    ) throws IOException {
+
+        String texto = valor == null ? "" : valor;
+
+        while (
+            !texto.isEmpty()
+            && fonte.getStringWidth(texto) * tamanho / 1000
+                > larguraMaxima
+        ) {
+
+            texto = texto.substring(
+                0,
+                texto.length() - 1
+            );
         }
 
-        if (texto.length() <= tamanho) {
-            return texto;
+        texto(
+            stream,
+            fonte,
+            tamanho,
+            x,
+            y,
+            cor,
+            texto
+        );
+    }
+
+    // =========================================================
+    // DESENHO DE CAIXAS
+    // =========================================================
+
+    private void caixa(
+            PDPageContentStream stream,
+            float x,
+            float y,
+            float largura,
+            float altura,
+            PDColor cor
+    ) throws IOException {
+
+        stream.setNonStrokingColor(cor);
+
+        stream.addRect(
+            x,
+            y,
+            largura,
+            altura
+        );
+
+        stream.fill();
+    }
+
+    // =========================================================
+    // DESENHO DE LINHAS
+    // =========================================================
+
+    private void linha(
+            PDPageContentStream stream,
+            float x,
+            float y,
+            float largura,
+            PDColor cor
+    ) throws IOException {
+
+        stream.setStrokingColor(cor);
+        stream.setLineWidth(0.6f);
+
+        stream.moveTo(x, y);
+        stream.lineTo(x + largura, y);
+
+        stream.stroke();
+    }
+
+    // =========================================================
+    // QUEBRA DE TEXTO
+    // =========================================================
+
+    private List<String> quebrarTexto(
+            PDType0Font fonte,
+            float tamanho,
+            String conteudo,
+            float larguraMaxima
+    ) throws IOException {
+
+        List<String> linhas = new ArrayList<>();
+
+        if (conteudo == null || conteudo.isBlank()) {
+            linhas.add("-");
+            return linhas;
         }
 
-        return texto.substring(0, tamanho - 3) + "...";
+        StringBuilder atual = new StringBuilder();
+
+        for (String palavra : conteudo.split("\\s+")) {
+
+            String tentativa = atual.length() == 0
+                ? palavra
+                : atual + " " + palavra;
+
+            float largura =
+                fonte.getStringWidth(tentativa)
+                * tamanho / 1000;
+
+            if (
+                largura > larguraMaxima
+                && atual.length() > 0
+            ) {
+
+                linhas.add(atual.toString());
+
+                atual = new StringBuilder(palavra);
+
+            } else {
+
+                atual = new StringBuilder(tentativa);
+            }
+        }
+
+        if (atual.length() > 0) {
+            linhas.add(atual.toString());
+        }
+
+        return linhas;
+    }
+
+    // =========================================================
+    // FORMATAÇÃO DE DADOS
+    // =========================================================
+
+    private String formatarMoeda(double valor) {
+
+        NumberFormat formato = NumberFormat.getNumberInstance(
+            Locale.forLanguageTag("pt-AO")
+        );
+
+        formato.setMinimumFractionDigits(2);
+        formato.setMaximumFractionDigits(2);
+
+        return formato.format(valor);
+    }
+
+    private String formatarData(String data) {
+
+        if (data == null || data.isBlank()) {
+            return "-";
+        }
+
+        try {
+
+            return LocalDateTime.parse(data).format(
+                DateTimeFormatter.ofPattern(
+                    "dd/MM/yyyy HH:mm"
+                )
+            );
+
+        } catch (Exception e) {
+
+            return data;
+        }
+    }
+
+    private String valor(String texto) {
+
+        return texto == null || texto.isBlank()
+            ? "-"
+            : texto;
+    }
+
+    // =========================================================
+    // GESTOR DE PAGINAÇÃO
+    // =========================================================
+
+    private class GerenciadorPaginas {
+
+        private final PDDocument documento;
+
+        private final PDType0Font normal;
+        private final PDType0Font negrito;
+
+        private PDPage pagina;
+        private PDPageContentStream stream;
+
+        private float y;
+
+        private int linhas;
+        private int numero;
+
+        GerenciadorPaginas(
+                PDDocument documento,
+                PDType0Font normal,
+                PDType0Font negrito
+        ) throws IOException {
+
+            this.documento = documento;
+            this.normal = normal;
+            this.negrito = negrito;
+
+            novaPagina();
+        }
+
+        // -----------------------------------------------------
+        // CRIA UMA NOVA PÁGINA
+        // -----------------------------------------------------
+
+        private void novaPagina() throws IOException {
+
+            fecharPaginaAtual();
+
+            pagina = new PDPage(PDRectangle.A4);
+
+            documento.addPage(pagina);
+
+            stream = new PDPageContentStream(
+                documento,
+                pagina
+            );
+
+            numero++;
+            linhas = 0;
+
+            // Barra superior.
+            caixa(
+                stream,
+                0,
+                ALTURA - 9,
+                LARGURA,
+                9,
+                AZUL_ESCURO
+            );
+
+            // Identificação do sistema.
+            texto(
+                stream,
+                negrito,
+                9,
+                MARGEM,
+                ALTURA - 30,
+                AZUL_ESCURO,
+                "HOTEL MANAGEMENT SYSTEM"
+            );
+
+            texto(
+                stream,
+                normal,
+                8,
+                LARGURA - 145,
+                ALTURA - 30,
+                CINZA,
+                "RELATÓRIO DE GESTÃO"
+            );
+
+            linha(
+                stream,
+                MARGEM,
+                ALTURA - 42,
+                LARGURA_UTIL,
+                AZUL_CLARO
+            );
+
+            y = ALTURA - 65;
+        }
+
+        // -----------------------------------------------------
+        // CONTROLO DE ESPAÇO
+        // -----------------------------------------------------
+
+        void garantirEspaco(float altura) throws IOException {
+
+            if (y - altura < LIMITE_INFERIOR) {
+                novaPagina();
+            }
+        }
+
+        // -----------------------------------------------------
+        // FECHA A PÁGINA ACTUAL
+        // -----------------------------------------------------
+
+        void fecharPaginaAtual() throws IOException {
+
+            if (stream != null) {
+
+                stream.close();
+
+                stream = null;
+            }
+        }
+
+        // -----------------------------------------------------
+        // ACESSORES
+        // -----------------------------------------------------
+
+        PDPageContentStream stream() {
+            return stream;
+        }
+
+        PDType0Font normal() {
+            return normal;
+        }
+
+        PDType0Font negrito() {
+            return negrito;
+        }
+
+        float getY() {
+            return y;
+        }
+
+        void setY(float y) {
+            this.y = y;
+        }
+
+        int numeroPagina() {
+            return numero;
+        }
+
+        int numeroLinha() {
+            return linhas;
+        }
+
+        void incrementarLinha() {
+            linhas++;
+        }
     }
 }
