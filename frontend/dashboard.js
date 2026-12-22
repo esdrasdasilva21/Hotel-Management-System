@@ -1142,33 +1142,59 @@ function relItem(label, value, color) {
 // EXPORTAR RELATÓRIO PDF
 // ══════════════════════════════════
 
+
 async function exportarPDF() {
+    let url = null;
+
     try {
         toast('A gerar PDF...', 'gold');
 
         const response = await apiFetch('/relatorio/pdf');
 
+        const contentType = response.headers.get('Content-Type') || '';
+
+        if (!contentType.includes('application/pdf')) {
+            throw new Error('O servidor não devolveu um ficheiro PDF válido.');
+        }
+
         const blob = await response.blob();
 
-        const url = window.URL.createObjectURL(blob);
+        if (blob.size === 0) {
+            throw new Error('O PDF recebido está vazio.');
+        }
+
+        // Confirma a assinatura do ficheiro PDF.
+        const assinatura = await blob.slice(0, 5).text();
+
+        if (assinatura !== '%PDF-') {
+            throw new Error('O conteúdo recebido não corresponde a um PDF válido.');
+        }
+
+        url = window.URL.createObjectURL(blob);
 
         const link = document.createElement('a');
 
         link.href = url;
         link.download = 'relatorio_hotel.pdf';
+        link.style.display = 'none';
 
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
 
-        window.URL.revokeObjectURL(url);
+        // Dá tempo ao navegador para processar o download.
+        setTimeout(() => {
+            window.URL.revokeObjectURL(url);
+        }, 1000);
 
         toast('PDF exportado com sucesso!');
 
     } catch (error) {
         console.error('Erro ao exportar PDF:', error);
+
+        if (url) {
+            window.URL.revokeObjectURL(url);
+        }
 
         toast(
             error.message || 'Erro ao gerar PDF.',
@@ -1176,6 +1202,7 @@ async function exportarPDF() {
         );
     }
 }
+
 
 // ══════════════════════════════════
 // LOGOUT
