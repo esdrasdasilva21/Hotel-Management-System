@@ -563,47 +563,56 @@ public class RelatorioService {
     // LINHAS DA TABELA
     // =========================================================
 
-    private void desenharLinhaTabela(
-            GerenciadorPaginas paginas,
-            String[] dados,
-            String[] cabecalhos,
-            float[] larguras
-    ) throws IOException {
+    
+private void desenharLinhaTabela(
+        GerenciadorPaginas paginas,
+        String[] dados,
+        String[] cabecalhos,
+        float[] larguras
+) throws IOException {
 
-        List<List<String>> celulas = new ArrayList<>();
+    List<List<String>> celulas = new ArrayList<>();
 
-        float alturaTexto = 9.5f;
-        float padding = 7;
+    float alturaTexto = 9.5f;
+    float padding = 7;
 
-        int maxLinhas = 1;
+    int maxLinhas = 1;
 
-        // Prepara o conteúdo de cada célula.
-        for (int i = 0; i < dados.length; i++) {
+    // Prepara o conteúdo de cada célula.
+    for (int i = 0; i < dados.length; i++) {
 
-            List<String> linhas = quebrarTexto(
-                paginas.normal(),
-                7.5f,
-                dados[i],
-                larguras[i] - 10
-            );
-
-            celulas.add(linhas);
-
-            maxLinhas = Math.max(
-                maxLinhas,
-                linhas.size()
-            );
-        }
-
-        float alturaLinha = Math.max(
-            23,
-            (maxLinhas * alturaTexto) + padding * 2
+        List<String> linhas = quebrarTexto(
+            paginas.normal(),
+            7.5f,
+            dados[i],
+            larguras[i] - 10
         );
+
+        celulas.add(linhas);
+
+        maxLinhas = Math.max(
+            maxLinhas,
+            linhas.size()
+        );
+    }
+
+    int indiceLinha = 0;
+
+    // Mantém a mesma cor em todas as partes da linha.
+    PDColor corFundo =
+        paginas.numeroLinha() % 2 == 0
+            ? CINZA_CLARO
+            : BRANCO;
+
+    // Desenha a linha, dividindo-a quando necessário.
+    while (indiceLinha < maxLinhas) {
 
         int paginaAnterior = paginas.numeroPagina();
 
-        // Reserva espaço para a linha e para um possível cabeçalho.
-        paginas.garantirEspaco(alturaLinha + 30);
+        // Garante espaço para pelo menos uma linha de texto.
+        paginas.garantirEspaco(
+            alturaTexto + (padding * 2)
+        );
 
         // Se mudou de página, repete o cabeçalho.
         if (paginas.numeroPagina() != paginaAnterior) {
@@ -615,29 +624,62 @@ public class RelatorioService {
             );
         }
 
+        float espacoDisponivel =
+            paginas.getY() - LIMITE_INFERIOR;
+
+        int linhasDisponiveis = (int) Math.floor(
+            (espacoDisponivel - (padding * 2))
+            / alturaTexto
+        );
+
+        // Protecção adicional contra falta de espaço.
+        if (linhasDisponiveis < 1) {
+            throw new IOException(
+                "Não foi possível reservar espaço para a linha da tabela."
+            );
+        }
+
+        int quantidadeLinhas = Math.min(
+            maxLinhas - indiceLinha,
+            linhasDisponiveis
+        );
+
+        float alturaFragmento = Math.max(
+            23,
+            (quantidadeLinhas * alturaTexto)
+                + (padding * 2)
+        );
+
         float x = MARGEM;
         float y = paginas.getY();
 
-        PDColor corFundo =
-            paginas.numeroLinha() % 2 == 0
-                ? CINZA_CLARO
-                : BRANCO;
-
+        // Desenha o fundo da parte actual da linha.
         caixa(
             paginas.stream(),
             MARGEM,
-            y - alturaLinha,
+            y - alturaFragmento,
             LARGURA_UTIL,
-            alturaLinha,
+            alturaFragmento,
             corFundo
         );
 
-        // Desenha o conteúdo de cada célula.
+        // Desenha as células.
         for (int i = 0; i < dados.length; i++) {
 
             float posicaoY = y - 14;
 
-            for (String linha : celulas.get(i)) {
+            List<String> linhasCelula = celulas.get(i);
+
+            int limite = Math.min(
+                indiceLinha + quantidadeLinhas,
+                linhasCelula.size()
+            );
+
+            for (
+                int j = indiceLinha;
+                j < limite;
+                j++
+            ) {
 
                 texto(
                     paginas.stream(),
@@ -646,7 +688,7 @@ public class RelatorioService {
                     x + 5,
                     posicaoY,
                     PRETO,
-                    linha
+                    linhasCelula.get(j)
                 );
 
                 posicaoY -= alturaTexto;
@@ -655,10 +697,19 @@ public class RelatorioService {
             x += larguras[i];
         }
 
-        paginas.incrementarLinha();
+        // Actualiza a posição vertical.
+        paginas.setY(
+            y - alturaFragmento
+        );
 
-        paginas.setY(y - alturaLinha);
+        indiceLinha += quantidadeLinhas;
     }
+
+    // Conta apenas uma linha lógica, mesmo que ocupe
+    // várias páginas.
+    paginas.incrementarLinha();
+}
+
 
     // =========================================================
     // MENSAGENS DE TABELAS VAZIAS
