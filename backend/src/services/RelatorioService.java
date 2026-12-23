@@ -945,6 +945,7 @@ private void textoAjustado(
 
     
 
+
 private List<String> quebrarTexto(
         PDType0Font fonte,
         float tamanho,
@@ -959,29 +960,38 @@ private List<String> quebrarTexto(
         return linhas;
     }
 
-    StringBuilder atual = new StringBuilder();
+    if (fonte == null || tamanho <= 0 || larguraMaxima <= 0) {
+        throw new IOException(
+            "Parâmetros inválidos para a quebra de texto."
+        );
+    }
 
-    for (String palavra : conteudo.split("\\s+")) {
+    StringBuilder linhaAtual = new StringBuilder();
 
-        String tentativa = atual.length() == 0
+    for (String palavra : conteudo.trim().split("\\s+")) {
+
+        String tentativa = linhaAtual.length() == 0
             ? palavra
-            : atual + " " + palavra;
+            : linhaAtual + " " + palavra;
 
-        float largura =
+        float larguraTentativa =
             fonte.getStringWidth(tentativa)
-            * tamanho / 1000;
+            * tamanho / 1000f;
 
-        if (largura <= larguraMaxima) {
-            atual = new StringBuilder(tentativa);
+        // A palavra cabe na linha actual.
+        if (larguraTentativa <= larguraMaxima) {
+            linhaAtual.setLength(0);
+            linhaAtual.append(tentativa);
             continue;
         }
 
-        if (atual.length() > 0) {
-            linhas.add(atual.toString());
-            atual.setLength(0);
+        // Guarda a linha anterior antes de tratar a palavra.
+        if (linhaAtual.length() > 0) {
+            linhas.add(linhaAtual.toString());
+            linhaAtual.setLength(0);
         }
 
-        // Divide palavras extensas sem separar pares UTF-16.
+        // Se a palavra não couber sozinha, divide-a por code points.
         StringBuilder fragmento = new StringBuilder();
 
         int[] caracteres = palavra.codePoints().toArray();
@@ -996,28 +1006,48 @@ private List<String> quebrarTexto(
 
             float larguraFragmento =
                 fonte.getStringWidth(teste)
-                * tamanho / 1000;
+                * tamanho / 1000f;
 
-            if (
-                larguraFragmento > larguraMaxima
-                && fragmento.length() > 0
-            ) {
+            if (larguraFragmento > larguraMaxima) {
+
+                if (fragmento.length() == 0) {
+                    throw new IOException(
+                        "Um carácter excede a largura máxima da célula."
+                    );
+                }
+
                 linhas.add(fragmento.toString());
                 fragmento.setLength(0);
+
+                float larguraCaractere =
+                    fonte.getStringWidth(caractere)
+                    * tamanho / 1000f;
+
+                if (larguraCaractere > larguraMaxima) {
+                    throw new IOException(
+                        "Um carácter excede a largura máxima da célula."
+                    );
+                }
             }
 
             fragmento.append(caractere);
         }
 
-        atual.append(fragmento);
+        // Mantém o último fragmento disponível para a próxima palavra.
+        linhaAtual.append(fragmento);
     }
 
-    if (atual.length() > 0) {
-        linhas.add(atual.toString());
+    if (linhaAtual.length() > 0) {
+        linhas.add(linhaAtual.toString());
+    }
+
+    if (linhas.isEmpty()) {
+        linhas.add("-");
     }
 
     return linhas;
 }
+
 
 
 
