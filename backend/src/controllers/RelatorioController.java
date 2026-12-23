@@ -3,11 +3,13 @@ package backend.src.controllers;
 
 import backend.src.services.AuthService;
 import backend.src.services.RelatorioService;
+import backend.src.utils.JsonUtil;
 
 import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 public class RelatorioController {
 
@@ -26,41 +28,21 @@ public class RelatorioController {
             throws IOException {
 
         try {
-
             String metodo = exchange.getRequestMethod();
 
             if (!"GET".equalsIgnoreCase(metodo)) {
-                responderTexto(
-                    exchange,
-                    405,
-                    "Método não permitido."
-                );
+                responderJson(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
                 return;
             }
 
-            String autorizacao = exchange.getRequestHeaders()
-                .getFirst("Authorization");
-
-            if (autorizacao == null
-                    || !autorizacao.startsWith("Bearer ")) {
-
-                responderTexto(
-                    exchange,
-                    401,
-                    "Autenticação necessária."
-                );
-                return;
-            }
-
-            String token = autorizacao.substring(7).trim();
+            String token = obterToken(exchange);
 
             if (!authService.validarToken(token)) {
-
-                responderTexto(
-                    exchange,
-                    401,
-                    "Sessão inválida ou expirada."
-                );
+                responderJson(exchange, 401, Map.of(
+                    "message", "Sessão inválida ou expirada."
+                ));
                 return;
             }
 
@@ -81,36 +63,41 @@ public class RelatorioController {
                 "no-store"
             );
 
+            exchange.getResponseHeaders().set(
+                "X-Content-Type-Options",
+                "nosniff"
+            );
+
             exchange.sendResponseHeaders(200, pdf.length);
 
             exchange.getResponseBody().write(pdf);
 
         } catch (IOException e) {
 
-            if (exchange.getResponseCode() == -1) {
-                responderTexto(
-                    exchange,
-                    500,
-                    "Erro ao gerar o relatório PDF."
-                );
-            }
-
             System.err.println(
-                "Erro no relatório PDF: " + e.getMessage()
+                "Erro de comunicação ou geração do PDF: "
+                + e.getClass().getSimpleName()
             );
+
+            if (exchange.getResponseCode() == -1) {
+                responderJson(exchange, 500, Map.of(
+                    "message",
+                    "Erro ao gerar o relatório PDF."
+                ));
+            }
 
         } catch (RuntimeException e) {
 
             System.err.println(
-                "Erro interno no relatório: " + e.getMessage()
+                "Erro interno no relatório: "
+                + e.getClass().getSimpleName()
             );
 
             if (exchange.getResponseCode() == -1) {
-                responderTexto(
-                    exchange,
-                    500,
+                responderJson(exchange, 500, Map.of(
+                    "message",
                     "Erro interno ao gerar o relatório."
-                );
+                ));
             }
 
         } finally {
@@ -118,19 +105,36 @@ public class RelatorioController {
         }
     }
 
-    private void responderTexto(
+    private String obterToken(HttpExchange exchange) {
+
+        String autorizacao = exchange.getRequestHeaders()
+            .getFirst("Authorization");
+
+        if (autorizacao == null
+                || !autorizacao.startsWith("Bearer ")) {
+            return null;
+        }
+
+        return autorizacao.substring(7).trim();
+    }
+
+    private void responderJson(
             HttpExchange exchange,
             int status,
-            String mensagem
+            Map<String, Object> dados
     ) throws IOException {
 
-        byte[] conteudo = mensagem.getBytes(
-            StandardCharsets.UTF_8
-        );
+        byte[] conteudo = JsonUtil.stringify(dados)
+            .getBytes(StandardCharsets.UTF_8);
 
         exchange.getResponseHeaders().set(
             "Content-Type",
-            "text/plain; charset=UTF-8"
+            "application/json; charset=UTF-8"
+        );
+
+        exchange.getResponseHeaders().set(
+            "Cache-Control",
+            "no-store"
         );
 
         exchange.sendResponseHeaders(status, conteudo.length);
