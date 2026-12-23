@@ -1,10 +1,28 @@
+cat > .gitignore <<'EOF'
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
 # Java compiled files
 *.class
 backend/out/
 
-# IDE
-.vscode/
-.idea/
+# Backup files
+*.bak
+*.bak-*
 
 # Logs
 *.log
+
+# IDE
+.vscode/
+.idea/
+EOF
+
+git rm --cached \
+backend/src/services/RelatorioService.java.bak \
+backend/src/services/RelatorioService.java.bak-texto-ajustado \
+backend/src/services/RelatorioService.java.bak-unicode \
+data/funcionarios.txt.bak-teste-relatorio \
+frontend/dashboard.js.bak-exportacao
