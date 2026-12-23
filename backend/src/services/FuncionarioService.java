@@ -38,7 +38,8 @@ public class FuncionarioService {
     public FuncionarioService() throws IOException {
         carregarFuncionarios();
     }
-  // Listar funcionários
+
+    // Listar funcionários
     public synchronized List<Funcionario> listar() {
         return List.copyOf(funcionarios);
     }
@@ -71,7 +72,8 @@ public class FuncionarioService {
                 "Já existe um funcionário com este BI."
             );
         }
- if (telefoneExiste(telefoneNormalizado, -1)) {
+
+        if (telefoneExiste(telefoneNormalizado, -1)) {
             throw new IllegalArgumentException(
                 "Já existe um funcionário com este telefone."
             );
@@ -83,7 +85,17 @@ public class FuncionarioService {
             );
         }
 
-          int proximaSequencia = proximoId + 1;
+        Funcionario funcionario = new Funcionario(
+            proximoId,
+            nome.trim(),
+            biNormalizado,
+            cargo.trim(),
+            salario,
+            telefoneNormalizado,
+            turno.trim()
+        );
+
+        int proximaSequencia = proximoId + 1;
 
         // Reservar o próximo ID antes de guardar o funcionário.
         guardarSequencia(proximaSequencia);
@@ -103,7 +115,8 @@ public class FuncionarioService {
 
         return funcionario;
     }
- // Actualizar funcionário
+
+    // Actualizar funcionário
     public synchronized Funcionario atualizar(
             int id,
             String nome,
@@ -115,8 +128,7 @@ public class FuncionarioService {
 
         Funcionario funcionario = procurarPorId(id);
 
-
-           if (funcionario == null) {
+        if (funcionario == null) {
             return null;
         }
 
@@ -131,8 +143,7 @@ public class FuncionarioService {
 
         String telefoneNormalizado = telefone.trim();
 
-
-         if (telefoneExiste(telefoneNormalizado, id)) {
+        if (telefoneExiste(telefoneNormalizado, id)) {
             throw new IllegalArgumentException(
                 "Este telefone já pertence a outro funcionário."
             );
@@ -155,7 +166,7 @@ public class FuncionarioService {
 
         novosFuncionarios.set(indice, atualizado);
 
-          // Persistir antes de alterar a lista em memória.
+        // Persistir antes de alterar a lista em memória.
         guardarFuncionarios(novosFuncionarios);
 
         funcionarios.set(indice, atualizado);
@@ -171,7 +182,8 @@ public class FuncionarioService {
         if (funcionario == null) {
             return false;
         }
-  List<Funcionario> novosFuncionarios =
+
+        List<Funcionario> novosFuncionarios =
             new ArrayList<>(funcionarios);
 
         novosFuncionarios.remove(funcionario);
@@ -184,7 +196,7 @@ public class FuncionarioService {
         return true;
     }
 
- // Validar os dados recebidos
+    // Validar os dados recebidos
     private void validarDados(
             String nome,
             String bi,
@@ -229,7 +241,7 @@ public class FuncionarioService {
         return bi.trim().toUpperCase(Locale.ROOT);
     }
 
-     private boolean biExiste(String bi) {
+    private boolean biExiste(String bi) {
         return funcionarios.stream().anyMatch(
             f -> f.getBi().equalsIgnoreCase(bi.trim())
         );
@@ -284,7 +296,8 @@ public class FuncionarioService {
                         "Registo inválido no ficheiro de funcionários."
                     );
                 }
-                 int id = Integer.parseInt(campos[0]);
+
+                int id = Integer.parseInt(campos[0]);
 
                 if (id <= 0 || !ids.add(id)) {
                     throw new IOException(
@@ -292,16 +305,14 @@ public class FuncionarioService {
                     );
                 }
 
-                 String nome = descodificar(campos[1]);
+                String nome = descodificar(campos[1]);
                 String bi = descodificar(campos[2]);
                 String cargo = descodificar(campos[3]);
                 double salario = Double.parseDouble(campos[4]);
                 String telefone = descodificar(campos[5]);
                 String turno = descodificar(campos[6]);
 
-
-
-                 validarDados(
+                validarDados(
                     nome,
                     bi,
                     cargo,
@@ -324,7 +335,8 @@ public class FuncionarioService {
                         "Existem funcionários com telefone duplicado."
                     );
                 }
-funcionarios.add(new Funcionario(
+
+                funcionarios.add(new Funcionario(
                     id,
                     nome.trim(),
                     bi,
@@ -356,7 +368,8 @@ funcionarios.add(new Funcionario(
                 "Não existem mais identificadores disponíveis."
             );
         }
-int sequenciaMinima = maiorId + 1;
+
+        int sequenciaMinima = maiorId + 1;
 
         if (Files.exists(ficheiroSequencia)) {
 
@@ -440,7 +453,8 @@ int sequenciaMinima = maiorId + 1;
             Path destino,
             List<String> linhas
     ) throws IOException {
-Files.createDirectories(destino.getParent());
+
+        Files.createDirectories(destino.getParent());
 
         Path temporario = destino.resolveSibling(
             destino.getFileName() + ".tmp"
@@ -482,3 +496,10 @@ Files.createDirectories(destino.getParent());
                 valor.getBytes(StandardCharsets.UTF_8)
             );
     }
+
+    private String descodificar(String valor) {
+        byte[] bytes = Base64.getUrlDecoder().decode(valor);
+
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+}
