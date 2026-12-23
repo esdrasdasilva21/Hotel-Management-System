@@ -17,6 +17,8 @@ import java.util.Map;
 
 public class PresencaController {
 
+    private static final int LIMITE_CORPO = 65536;
+
     private final PresencaService presencaService;
     private final AuthService authService;
 
@@ -70,20 +72,61 @@ public class PresencaController {
                 "message", "Método não permitido."
             ));
 
+        } catch (UnsupportedMediaTypeException e) {
+
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 415, Map.of(
+                    "message", e.getMessage()
+                ));
+            }
+
         } catch (IllegalArgumentException e) {
-            responder(exchange, 400, Map.of(
-                "message", e.getMessage()
-            ));
+
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 400, Map.of(
+                    "message", e.getMessage()
+                ));
+            }
 
         } catch (IllegalStateException e) {
-            responder(exchange, 500, Map.of(
-                "message", e.getMessage()
-            ));
+
+            System.err.println(
+                "Erro no serviço de presenças: "
+                + e.getClass().getSimpleName()
+            );
+
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 500, Map.of(
+                    "message",
+                    "Erro ao processar o histórico de presenças."
+                ));
+            }
 
         } catch (IOException e) {
-            responder(exchange, 500, Map.of(
-                "message", "Erro ao processar o pedido de presenças."
-            ));
+
+            System.err.println(
+                "Erro de comunicação nas presenças: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } catch (RuntimeException e) {
+
+            System.err.println(
+                "Erro interno nas presenças: "
+                + e.getClass().getSimpleName()
+            );
+
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 500, Map.of(
+                    "message",
+                    "Erro interno ao processar o pedido."
+                ));
+            }
+
+        } finally {
+            exchange.close();
         }
     }
 
@@ -113,18 +156,31 @@ public class PresencaController {
             );
         }
 
+        double numero = ((Number) idValor).doubleValue();
+
+        if (!Double.isFinite(numero)
+                || numero <= 0
+                || numero != Math.rint(numero)
+                || numero > Integer.MAX_VALUE) {
+
+            throw new IllegalArgumentException(
+                "Identificador de funcionário inválido."
+            );
+        }
+
         if (!(estadoValor instanceof String)) {
             throw new IllegalArgumentException(
                 "O estado da presença é obrigatório."
             );
         }
 
-        int idFuncionario =
-            ((Number) idValor).intValue();
+        int idFuncionario = (int) numero;
+
+        String estado = (String) estadoValor;
 
         Presenca presenca = presencaService.registar(
             idFuncionario,
-            (String) estadoValor
+            estado
         );
 
         responder(exchange, 201, Map.of(
@@ -139,7 +195,8 @@ public class PresencaController {
         presencaService.eliminarHistorico();
 
         responder(exchange, 200, Map.of(
-            "message", "Histórico de presenças eliminado com sucesso."
+            "message",
+            "Histórico de presenças eliminado com sucesso."
         ));
     }
 
@@ -159,12 +216,20 @@ public class PresencaController {
     private Map<String, Object> lerCorpo(HttpExchange exchange)
             throws IOException {
 
-        byte[] bytes = exchange.getRequestBody()
-            .readNBytes(65537);
+        validarContentType(exchange);
 
-        if (bytes.length > 65536) {
+        byte[] bytes = exchange.getRequestBody()
+            .readNBytes(LIMITE_CORPO + 1);
+
+        if (bytes.length > LIMITE_CORPO) {
             throw new IllegalArgumentException(
                 "O corpo do pedido é demasiado grande."
+            );
+        }
+
+        if (bytes.length == 0) {
+            throw new IllegalArgumentException(
+                "O corpo do pedido está vazio."
             );
         }
 
@@ -173,7 +238,28 @@ public class PresencaController {
             StandardCharsets.UTF_8
         );
 
+        if (corpo.isBlank()) {
+            throw new IllegalArgumentException(
+                "O corpo do pedido está vazio."
+            );
+        }
+
         return JsonUtil.parseObject(corpo);
+    }
+
+    private void validarContentType(HttpExchange exchange) {
+
+        String contentType = exchange.getRequestHeaders()
+            .getFirst("Content-Type");
+
+        if (contentType == null
+                || !contentType.split(";")[0].trim()
+                    .equalsIgnoreCase("application/json")) {
+
+            throw new UnsupportedMediaTypeException(
+                "O pedido deve utilizar application/json."
+            );
+        }
     }
 
     private Map<String, Object> converterPresenca(Presenca p) {
@@ -205,6 +291,13 @@ public class PresencaController {
 
         exchange.sendResponseHeaders(status, conteudo.length);
         exchange.getResponseBody().write(conteudo);
-        exchange.close();
+    }
+
+    private static class UnsupportedMediaTypeException
+            extends RuntimeException {
+
+        private UnsupportedMediaTypeException(String mensagem) {
+            super(mensagem);
+        }
     }
 }
