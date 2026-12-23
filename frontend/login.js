@@ -308,3 +308,22 @@ async function doLogin() {
         setLoginLoading(false);
     }
 }
+// 10. INICIALIZAÇÃO DOS EVENTOS
+
+function initializeLoginEvents() {
+
+    if (!validateDOM()) {
+        return;
+    }
+
+    DOM.loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        doLogin();
+    });
+
+    DOM.passwordToggle.addEventListener('click', () => {
+        togglePw(DOM.passwordToggle);
+    });
+}
+
+initializeLoginEvents();
