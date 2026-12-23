@@ -80,11 +80,7 @@ public class AuthController {
             Object usuarioObj = dados.get("usuario");
             Object senhaObj = dados.get("senha");
 
-            String usuario = usuarioObj instanceof String
-                ? (String) usuarioObj : null;
-
-            String senha = senhaObj instanceof String
-                ? (String) senhaObj : null;
+         
 
             String token = authService.autenticar(
                 usuario,
