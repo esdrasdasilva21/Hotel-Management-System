@@ -17,26 +17,7 @@ const LOGIN_CONFIG = Object.freeze({
 
 // 2. REFERÊNCIAS DOM
 
-const DOM = {
-    loginForm: document.getElementById('loginForm'),
-    passwordToggle: document.getElementById('passwordToggle'),
 
-    usuario: document.getElementById('usuario'),
-    senha: document.getElementById('senha'),
-    btnLogin: document.getElementById('btnLogin'),
-
-
-
-
-
-    containerUsuario: document.getElementById('containerUsuario'),
-    containerSenha: document.getElementById('containerSenha'),
-
-    usuarioError: document.getElementById('uError'),
-    senhaError: document.getElementById('sError'),
-
-    successMessage: document.getElementById('successMessage')
-};
 
 // 3. VALIDAÇÃO DO DOM
 
