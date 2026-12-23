@@ -12,10 +12,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class PresencaService {
 
@@ -24,9 +27,12 @@ public class PresencaService {
     private final Path ficheiro =
         Path.of("data", "presencas.txt");
 
-    private int proximoId = 1;
+    private final Path ficheiroSequencia =
+        Path.of("data", "presencas.seq");
 
     private final FuncionarioService funcionarioService;
+
+    private int proximoId = 1;
 
     private static final DateTimeFormatter FORMATO_DATA =
         DateTimeFormatter.ISO_LOCAL_DATE_TIME;
@@ -62,10 +68,11 @@ public class PresencaService {
             );
         }
 
-        if (!"Presente".equals(estado)
-                && !"Faltou".equals(estado)) {
-            throw new IllegalArgumentException(
-                "O estado deve ser Presente ou Faltou."
+        validarEstado(estado);
+
+        if (proximoId >= Integer.MAX_VALUE) {
+            throw new IllegalStateException(
+                "Limite de identificadores de presenças atingido."
             );
         }
 
@@ -80,31 +87,39 @@ public class PresencaService {
             dataHora
         );
 
-        presencas.add(presenca);
+        int idAnterior = proximoId;
         proximoId++;
 
-        guardarDados();
+        try {
+            guardarSequencia();
+            presencas.add(presenca);
+            guardarDados();
+
+        } catch (RuntimeException e) {
+
+            presencas.remove(presenca);
+
+            // O identificador não é reutilizado nesta execução.
+            throw e;
+        }
 
         return presenca;
     }
 
     public synchronized void eliminarHistorico() {
 
-        List<Presenca> copia = new ArrayList<>(presencas);
+        List<Presenca> copia =
+            new ArrayList<>(presencas);
 
         presencas.clear();
 
         try {
             guardarDados();
-            proximoId = 1;
 
         } catch (RuntimeException e) {
-            presencas.addAll(copia);
 
-            proximoId = presencas.stream()
-                .mapToInt(Presenca::getId)
-                .max()
-                .orElse(0) + 1;
+            presencas.clear();
+            presencas.addAll(copia);
 
             throw e;
         }
@@ -113,49 +128,126 @@ public class PresencaService {
     private void carregarDados() {
 
         try {
+            Files.createDirectories(ficheiro.getParent());
 
-            if (!Files.exists(ficheiro)) {
-                return;
+            Set<Integer> ids = new HashSet<>();
+
+            int maiorId = 0;
+
+            if (Files.exists(ficheiro)) {
+
+                List<String> linhas = Files.readAllLines(
+                    ficheiro,
+                    StandardCharsets.UTF_8
+                );
+
+                for (String linha : linhas) {
+
+                    if (linha.isBlank()) {
+                        continue;
+                    }
+
+                    String[] campos = linha.split(";", -1);
+
+                    if (campos.length != 5) {
+                        throw new IOException(
+                            "Registo de presença inválido."
+                        );
+                    }
+
+                    int id = Integer.parseInt(campos[0]);
+                    int idFuncionario =
+                        Integer.parseInt(campos[1]);
+
+                    if (id <= 0 || idFuncionario <= 0) {
+                        throw new IOException(
+                            "Identificador de presença inválido."
+                        );
+                    }
+
+                    if (!ids.add(id)) {
+                        throw new IOException(
+                            "Existem identificadores de presença duplicados."
+                        );
+                    }
+
+                    String nome = descodificar(campos[2]);
+                    String estado = descodificar(campos[3]);
+                    String dataHora = descodificar(campos[4]);
+
+                    if (nome.isBlank()) {
+                        throw new IOException(
+                            "Nome de funcionário inválido no histórico."
+                        );
+                    }
+
+                    validarEstado(estado);
+
+                    LocalDateTime.parse(
+                        dataHora,
+                        FORMATO_DATA
+                    );
+
+                    presencas.add(new Presenca(
+                        id,
+                        idFuncionario,
+                        nome,
+                        estado,
+                        dataHora
+                    ));
+
+                    maiorId = Math.max(maiorId, id);
+                }
             }
 
-            List<String> linhas =
-                Files.readAllLines(ficheiro, StandardCharsets.UTF_8);
+            if (maiorId >= Integer.MAX_VALUE - 1) {
+                throw new IOException(
+                    "Limite de identificadores atingido."
+                );
+            }
 
-            for (String linha : linhas) {
+            int proximoCalculado = maiorId + 1;
 
-                if (linha.isBlank()) {
-                    continue;
-                }
+            if (Files.exists(ficheiroSequencia)) {
 
-                String[] campos = linha.split(";", -1);
+                List<String> linhasSequencia =
+                    Files.readAllLines(
+                        ficheiroSequencia,
+                        StandardCharsets.UTF_8
+                    );
 
-                if (campos.length != 5) {
+                if (linhasSequencia.size() != 1) {
                     throw new IOException(
-                        "Registo de presença inválido."
+                        "Ficheiro de sequência inválido."
                     );
                 }
 
-                int id = Integer.parseInt(campos[0]);
-                int idFuncionario = Integer.parseInt(campos[1]);
+                int sequenciaGuardada =
+                    Integer.parseInt(linhasSequencia.get(0).trim());
 
-                String nome = descodificar(campos[2]);
-                String estado = descodificar(campos[3]);
-                String dataHora = descodificar(campos[4]);
+                if (sequenciaGuardada <= 0
+                        || sequenciaGuardada >= Integer.MAX_VALUE) {
+                    throw new IOException(
+                        "Sequência de identificadores inválida."
+                    );
+                }
 
-                Presenca presenca = new Presenca(
-                    id,
-                    idFuncionario,
-                    nome,
-                    estado,
-                    dataHora
+                proximoCalculado = Math.max(
+                    proximoCalculado,
+                    sequenciaGuardada
                 );
-
-                presencas.add(presenca);
-
-                proximoId = Math.max(proximoId, id + 1);
             }
 
-        } catch (IOException | IllegalArgumentException e) {
+            proximoId = proximoCalculado;
+
+            presencas.sort(
+                Comparator.comparingInt(Presenca::getId)
+            );
+
+            guardarSequencia();
+
+        } catch (IOException | RuntimeException e) {
+
             throw new IllegalStateException(
                 "Não foi possível carregar o histórico de presenças.",
                 e
@@ -165,27 +257,43 @@ public class PresencaService {
 
     private void guardarDados() {
 
+        List<String> linhas = new ArrayList<>();
+
+        for (Presenca p : presencas) {
+
+            String linha =
+                p.getId() + ";"
+                + p.getIdFuncionario() + ";"
+                + codificar(p.getNomeFuncionario()) + ";"
+                + codificar(p.getEstado()) + ";"
+                + codificar(p.getDataHora());
+
+            linhas.add(linha);
+        }
+
+        escreverAtomicamente(ficheiro, linhas);
+    }
+
+    private void guardarSequencia() {
+
+        escreverAtomicamente(
+            ficheiroSequencia,
+            List.of(String.valueOf(proximoId))
+        );
+    }
+
+    private void escreverAtomicamente(
+            Path destino,
+            List<String> linhas
+    ) {
+
+        Path temporario = destino.resolveSibling(
+            destino.getFileName() + ".tmp"
+        );
+
         try {
 
-            Files.createDirectories(ficheiro.getParent());
-
-            List<String> linhas = new ArrayList<>();
-
-            for (Presenca p : presencas) {
-
-                String linha =
-                    p.getId() + ";"
-                    + p.getIdFuncionario() + ";"
-                    + codificar(p.getNomeFuncionario()) + ";"
-                    + codificar(p.getEstado()) + ";"
-                    + codificar(p.getDataHora());
-
-                linhas.add(linha);
-            }
-
-            Path temporario = ficheiro.resolveSibling(
-                ficheiro.getFileName() + ".tmp"
-            );
+            Files.createDirectories(destino.getParent());
 
             Files.write(
                 temporario,
@@ -194,9 +302,10 @@ public class PresencaService {
             );
 
             try {
+
                 Files.move(
                     temporario,
-                    ficheiro,
+                    destino,
                     StandardCopyOption.REPLACE_EXISTING,
                     StandardCopyOption.ATOMIC_MOVE
                 );
@@ -205,15 +314,38 @@ public class PresencaService {
 
                 Files.move(
                     temporario,
-                    ficheiro,
+                    destino,
                     StandardCopyOption.REPLACE_EXISTING
                 );
             }
 
         } catch (IOException e) {
+
             throw new IllegalStateException(
-                "Erro ao guardar o histórico de presenças.",
+                "Erro ao guardar os dados de presenças.",
                 e
+            );
+
+        } finally {
+
+            try {
+                Files.deleteIfExists(temporario);
+
+            } catch (IOException e) {
+                System.err.println(
+                    "Não foi possível remover um ficheiro temporário."
+                );
+            }
+        }
+    }
+
+    private void validarEstado(String estado) {
+
+        if (!"Presente".equals(estado)
+                && !"Faltou".equals(estado)) {
+
+            throw new IllegalArgumentException(
+                "O estado deve ser Presente ou Faltou."
             );
         }
     }
