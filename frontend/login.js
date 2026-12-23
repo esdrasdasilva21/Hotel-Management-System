@@ -17,10 +17,7 @@ const LOGIN_CONFIG = Object.freeze({
 
 // 2. REFERÊNCIAS DOM
 
-const DOM = {
-    usuario: document.getElementById('usuario'),
-    senha: document.getElementById('senha'),
-    btnLogin: document.getElementById('btnLogin'),
+
 
     containerUsuario: document.getElementById('containerUsuario'),
     containerSenha: document.getElementById('containerSenha'),
