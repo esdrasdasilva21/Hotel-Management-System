@@ -175,6 +175,8 @@ public class FuncionarioService {
     }
 
     // Remover funcionário
+    
+    // Remover funcionário (a remoção coordenada será feita pelo PresencaService)
     public synchronized boolean remover(int id) throws IOException {
 
         Funcionario funcionario = procurarPorId(id);
@@ -184,17 +186,69 @@ public class FuncionarioService {
         }
 
         List<Funcionario> novosFuncionarios =
-            new ArrayList<>(funcionarios);
+            prepararRenumeracao(id);
 
-        novosFuncionarios.remove(funcionario);
-
-        // Persistir antes de alterar a lista em memória.
-        guardarFuncionarios(novosFuncionarios);
-
-        funcionarios.remove(funcionario);
+        guardarRenumeracao(novosFuncionarios);
+        aplicarRenumeracao(novosFuncionarios);
 
         return true;
     }
+
+    // Preparar a lista de funcionários sem o funcionário removido.
+    synchronized List<Funcionario> prepararRenumeracao(int id) {
+
+        List<Funcionario> novosFuncionarios = new ArrayList<>();
+
+        int novoId = 1;
+        boolean encontrado = false;
+
+        for (Funcionario funcionario : funcionarios) {
+
+            if (funcionario.getId() == id) {
+                encontrado = true;
+                continue;
+            }
+
+            novosFuncionarios.add(new Funcionario(
+                novoId++,
+                funcionario.getNome(),
+                funcionario.getBi(),
+                funcionario.getCargo(),
+                funcionario.getSalario(),
+                funcionario.getTelefone(),
+                funcionario.getTurno()
+            ));
+        }
+
+        if (!encontrado) {
+            return null;
+        }
+
+        return novosFuncionarios;
+    }
+
+    // Persistir a lista renumerada e a próxima sequência.
+    synchronized void guardarRenumeracao(
+            List<Funcionario> novosFuncionarios
+    ) throws IOException {
+
+        int novaSequencia = novosFuncionarios.size() + 1;
+
+        guardarFuncionarios(novosFuncionarios);
+        guardarSequencia(novaSequencia);
+    }
+
+    // Actualizar o estado em memória após a persistência.
+    synchronized void aplicarRenumeracao(
+            List<Funcionario> novosFuncionarios
+    ) {
+
+        funcionarios.clear();
+        funcionarios.addAll(novosFuncionarios);
+
+        proximoId = novosFuncionarios.size() + 1;
+    }
+
 
     // Validar os dados recebidos
     private void validarDados(

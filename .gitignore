@@ -1,28 +1,41 @@
-cat > .gitignore <<'EOF'
-# Environment variables and secrets
+
+# Java
+*.class
+out/
+target/
+
+# Ficheiros temporários de compilação
+sources.txt
+
+# Dados locais e históricos
+data/
+data-backup-*/
+data-backup-antes-*/
+data-backup-antes-teste-*/
+
+# Cópias de segurança
+*.bak
+*.bak-*
+*.backup
+*.backup.*
+
+# Credenciais e configurações locais
 .env
 .env.*
 !.env.example
 
-# Java compiled files
-*.class
-backend/out/
-
-# Backup files
-*.bak
-*.bak-*
-
-# Logs
-*.log
-
-# IDE
+# Sistema operativo e editores
+.DS_Store
+Thumbs.db
 .vscode/
 .idea/
-EOF
+# Dados locais do sistema
+/data/
 
-git rm --cached \
-backend/src/services/RelatorioService.java.bak \
-backend/src/services/RelatorioService.java.bak-texto-ajustado \
-backend/src/services/RelatorioService.java.bak-unicode \
-data/funcionarios.txt.bak-teste-relatorio \
-frontend/dashboard.js.bak-exportacao
+# Cópias de segurança
+/backups/
+
+# Ambientes Python
+.venv/
+__pycache__/
+*.py[cod]

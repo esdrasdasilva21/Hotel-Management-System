@@ -4,6 +4,7 @@ package backend.src.controllers;
 import backend.src.models.Funcionario;
 import backend.src.services.AuthService;
 import backend.src.services.FuncionarioService;
+import backend.src.services.PresencaService;
 import backend.src.utils.JsonUtil;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -20,23 +21,27 @@ public class FuncionarioController {
     private static final int LIMITE_CORPO = 65536;
 
     private final FuncionarioService funcionarioService;
+    private final PresencaService presencaService;
     private final AuthService authService;
 
     public FuncionarioController(
             FuncionarioService funcionarioService,
+            PresencaService presencaService,
             AuthService authService
     ) {
         this.funcionarioService = funcionarioService;
+        this.presencaService = presencaService;
         this.authService = authService;
     }
 
-    public void tratarPedido(HttpExchange exchange) throws IOException {
+    public void tratarPedido(HttpExchange exchange)
+            throws IOException {
 
         try {
+
             String metodo = exchange.getRequestMethod();
             String caminho = exchange.getRequestURI().getPath();
 
-            // Verificar autenticação
             String token = obterToken(exchange);
 
             if (!authService.validarToken(token)) {
@@ -46,7 +51,6 @@ public class FuncionarioController {
                 return;
             }
 
-            // GET /api/funcionarios
             if ("/api/funcionarios".equals(caminho)
                     && "GET".equalsIgnoreCase(metodo)) {
 
@@ -54,7 +58,6 @@ public class FuncionarioController {
                 return;
             }
 
-            // POST /api/funcionarios
             if ("/api/funcionarios".equals(caminho)
                     && "POST".equalsIgnoreCase(metodo)) {
 
@@ -62,17 +65,17 @@ public class FuncionarioController {
                 return;
             }
 
-            // PUT /api/funcionarios/{id}
-            // DELETE /api/funcionarios/{id}
             String prefixo = "/api/funcionarios/";
 
             if (caminho.startsWith(prefixo)) {
 
-                String identificador = caminho.substring(prefixo.length());
+                String identificador =
+                    caminho.substring(prefixo.length());
 
                 int id;
 
                 try {
+
                     if (!identificador.matches("[0-9]+")) {
                         throw new NumberFormatException();
                     }
@@ -84,9 +87,12 @@ public class FuncionarioController {
                     }
 
                 } catch (NumberFormatException e) {
+
                     responder(exchange, 400, Map.of(
-                        "message", "Identificador de funcionário inválido."
+                        "message",
+                        "Identificador de funcionário inválido."
                     ));
+
                     return;
                 }
 
@@ -101,13 +107,15 @@ public class FuncionarioController {
                 }
             }
 
-            int status = caminho.equals("/api/funcionarios")
-                    || caminho.startsWith("/api/funcionarios/")
-                ? 405
-                : 404;
+            int status =
+                caminho.equals("/api/funcionarios")
+                || caminho.startsWith("/api/funcionarios/")
+                    ? 405
+                    : 404;
 
             responder(exchange, status, Map.of(
-                "message", status == 405
+                "message",
+                status == 405
                     ? "Método não permitido."
                     : "Endpoint não encontrado."
             ));
@@ -115,13 +123,15 @@ public class FuncionarioController {
         } catch (UnsupportedMediaTypeException e) {
 
             responder(exchange, 415, Map.of(
-                "message", "O pedido deve utilizar application/json."
+                "message",
+                "O pedido deve utilizar application/json."
             ));
 
         } catch (CorpoExcessivoException e) {
 
             responder(exchange, 413, Map.of(
-                "message", "O corpo do pedido é demasiado grande."
+                "message",
+                "O corpo do pedido é demasiado grande."
             ));
 
         } catch (IllegalArgumentException e) {
@@ -139,12 +149,37 @@ public class FuncionarioController {
 
             throw e;
 
+        } catch (IllegalStateException e) {
+
+            System.err.println(
+                "Erro no serviço de funcionários: "
+                + e.getClass().getSimpleName()
+            );
+
+            responder(exchange, 500, Map.of(
+                "message",
+                "Não foi possível concluir a operação sobre os funcionários."
+            ));
+
+        } catch (RuntimeException e) {
+
+            System.err.println(
+                "Erro interno nos funcionários: "
+                + e.getClass().getSimpleName()
+            );
+
+            responder(exchange, 500, Map.of(
+                "message",
+                "Erro interno ao processar o pedido."
+            ));
+
         } finally {
             exchange.close();
         }
     }
 
-    private void listar(HttpExchange exchange) throws IOException {
+    private void listar(HttpExchange exchange)
+            throws IOException {
 
         List<Map<String, Object>> resposta = new ArrayList<>();
 
@@ -155,7 +190,8 @@ public class FuncionarioController {
         responder(exchange, 200, resposta);
     }
 
-    private void cadastrar(HttpExchange exchange) throws IOException {
+    private void cadastrar(HttpExchange exchange)
+            throws IOException {
 
         validarContentType(exchange);
 
@@ -169,7 +205,12 @@ public class FuncionarioController {
         String turno = obterTexto(dados, "turno");
 
         Funcionario funcionario = funcionarioService.cadastrar(
-            nome, bi, cargo, salario, telefone, turno
+            nome,
+            bi,
+            cargo,
+            salario,
+            telefone,
+            turno
         );
 
         responder(exchange, 201, Map.of(
@@ -194,13 +235,20 @@ public class FuncionarioController {
         String turno = obterTexto(dados, "turno");
 
         Funcionario funcionario = funcionarioService.atualizar(
-            id, nome, cargo, salario, telefone, turno
+            id,
+            nome,
+            cargo,
+            salario,
+            telefone,
+            turno
         );
 
         if (funcionario == null) {
+
             responder(exchange, 404, Map.of(
                 "message", "Funcionário não encontrado."
             ));
+
             return;
         }
 
@@ -215,17 +263,23 @@ public class FuncionarioController {
             int id
     ) throws IOException {
 
-        boolean removido = funcionarioService.remover(id);
+        boolean removido =
+            presencaService.removerFuncionario(id);
 
         if (!removido) {
+
             responder(exchange, 404, Map.of(
                 "message", "Funcionário não encontrado."
             ));
+
             return;
         }
 
         responder(exchange, 200, Map.of(
-            "message", "Funcionário removido com sucesso."
+            "message",
+            "Funcionário removido com sucesso. "
+            + "O histórico associado foi eliminado "
+            + "e os restantes funcionários foram renumerados."
         ));
     }
 
@@ -238,6 +292,7 @@ public class FuncionarioController {
                 || !autorizacao.regionMatches(
                     true, 0, "Bearer ", 0, 7
                 )) {
+
             return null;
         }
 
@@ -274,7 +329,16 @@ public class FuncionarioController {
             );
         }
 
-        String corpo = new String(bytes, StandardCharsets.UTF_8);
+        String corpo = new String(
+            bytes,
+            StandardCharsets.UTF_8
+        );
+
+        if (corpo.isBlank()) {
+            throw new IllegalArgumentException(
+                "O corpo do pedido está vazio."
+            );
+        }
 
         return JsonUtil.parseObject(corpo);
     }
@@ -288,7 +352,8 @@ public class FuncionarioController {
 
         if (!(valor instanceof String)) {
             throw new IllegalArgumentException(
-                "O campo " + campo + " é obrigatório e deve ser texto."
+                "O campo " + campo
+                + " é obrigatório e deve ser texto."
             );
         }
 
@@ -304,7 +369,8 @@ public class FuncionarioController {
 
         if (!(valor instanceof Number)) {
             throw new IllegalArgumentException(
-                "O campo " + campo + " é obrigatório e deve ser numérico."
+                "O campo " + campo
+                + " é obrigatório e deve ser numérico."
             );
         }
 
@@ -312,7 +378,8 @@ public class FuncionarioController {
 
         if (!Double.isFinite(numero)) {
             throw new IllegalArgumentException(
-                "O campo " + campo + " deve conter um número válido."
+                "O campo " + campo
+                + " deve conter um número válido."
             );
         }
 

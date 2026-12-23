@@ -1,4 +1,3 @@
-
 package backend.src.server;
 
 import backend.src.controllers.AuthController;
@@ -59,6 +58,7 @@ public class ServidorHotel {
             FuncionarioController funcionarioController =
                 new FuncionarioController(
                     funcionarioService,
+                    presencaService,
                     authService
                 );
 
@@ -115,6 +115,7 @@ public class ServidorHotel {
             // Encerramento controlado
             Runtime.getRuntime().addShutdownHook(
                 new Thread(() -> {
+
                     System.out.println(
                         "A encerrar o servidor..."
                     );

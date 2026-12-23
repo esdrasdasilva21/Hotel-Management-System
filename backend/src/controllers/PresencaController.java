@@ -19,6 +19,9 @@ public class PresencaController {
 
     private static final int LIMITE_CORPO = 65536;
 
+    private static final String ROTA =
+        "/api/presencas";
+
     private final PresencaService presencaService;
     private final AuthService authService;
 
@@ -34,6 +37,7 @@ public class PresencaController {
             throws IOException {
 
         try {
+
             String metodo = exchange.getRequestMethod();
             String caminho = exchange.getRequestURI().getPath();
 
@@ -46,25 +50,41 @@ public class PresencaController {
                 return;
             }
 
-            if (!"/api/presencas".equals(caminho)) {
+            if (!caminho.equals(ROTA)
+                    && !caminho.startsWith(ROTA + "/")) {
+
                 responder(exchange, 404, Map.of(
                     "message", "Endpoint não encontrado."
                 ));
                 return;
             }
 
-            if ("GET".equalsIgnoreCase(metodo)) {
-                listar(exchange);
-                return;
-            }
+            if (caminho.equals(ROTA)) {
 
-            if ("POST".equalsIgnoreCase(metodo)) {
-                registar(exchange);
+                if ("GET".equalsIgnoreCase(metodo)) {
+                    listar(exchange);
+                    return;
+                }
+
+                if ("POST".equalsIgnoreCase(metodo)) {
+                    registar(exchange);
+                    return;
+                }
+
+                if ("DELETE".equalsIgnoreCase(metodo)) {
+                    eliminarHistorico(exchange);
+                    return;
+                }
+
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+
                 return;
             }
 
             if ("DELETE".equalsIgnoreCase(metodo)) {
-                eliminarHistorico(exchange);
+                eliminarPresenca(exchange, caminho);
                 return;
             }
 
@@ -74,19 +94,15 @@ public class PresencaController {
 
         } catch (UnsupportedMediaTypeException e) {
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 415, Map.of(
-                    "message", e.getMessage()
-                ));
-            }
+            responder(exchange, 415, Map.of(
+                "message", e.getMessage()
+            ));
 
         } catch (IllegalArgumentException e) {
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 400, Map.of(
-                    "message", e.getMessage()
-                ));
-            }
+            responder(exchange, 400, Map.of(
+                "message", e.getMessage()
+            ));
 
         } catch (IllegalStateException e) {
 
@@ -95,12 +111,10 @@ public class PresencaController {
                 + e.getClass().getSimpleName()
             );
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 500, Map.of(
-                    "message",
-                    "Erro ao processar o histórico de presenças."
-                ));
-            }
+            responder(exchange, 500, Map.of(
+                "message",
+                "Erro ao processar o histórico de presenças."
+            ));
 
         } catch (IOException e) {
 
@@ -118,12 +132,10 @@ public class PresencaController {
                 + e.getClass().getSimpleName()
             );
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 500, Map.of(
-                    "message",
-                    "Erro interno ao processar o pedido."
-                ));
-            }
+            responder(exchange, 500, Map.of(
+                "message",
+                "Erro interno ao processar o pedido."
+            ));
 
         } finally {
             exchange.close();
@@ -133,7 +145,8 @@ public class PresencaController {
     private void listar(HttpExchange exchange)
             throws IOException {
 
-        List<Map<String, Object>> resposta = new ArrayList<>();
+        List<Map<String, Object>> resposta =
+            new ArrayList<>();
 
         for (Presenca p : presencaService.listar()) {
             resposta.add(converterPresenca(p));
@@ -197,6 +210,50 @@ public class PresencaController {
         responder(exchange, 200, Map.of(
             "message",
             "Histórico de presenças eliminado com sucesso."
+        ));
+    }
+
+    private void eliminarPresenca(
+            HttpExchange exchange,
+            String caminho
+    ) throws IOException {
+
+        String valorId = caminho.substring(
+            (ROTA + "/").length()
+        );
+
+        if (!valorId.matches("[1-9][0-9]*")) {
+            responder(exchange, 400, Map.of(
+                "message", "Identificador de presença inválido."
+            ));
+            return;
+        }
+
+        int id;
+
+        try {
+            id = Integer.parseInt(valorId);
+
+        } catch (NumberFormatException e) {
+            responder(exchange, 400, Map.of(
+                "message", "Identificador de presença inválido."
+            ));
+            return;
+        }
+
+        boolean removida =
+            presencaService.removerPresenca(id);
+
+        if (!removida) {
+            responder(exchange, 404, Map.of(
+                "message", "Presença não encontrada."
+            ));
+            return;
+        }
+
+        responder(exchange, 200, Map.of(
+            "message", "Presença eliminada com sucesso.",
+            "id", id
         ));
     }
 
@@ -289,7 +346,21 @@ public class PresencaController {
             "application/json; charset=UTF-8"
         );
 
-        exchange.sendResponseHeaders(status, conteudo.length);
+        exchange.getResponseHeaders().set(
+            "Cache-Control",
+            "no-store"
+        );
+
+        exchange.getResponseHeaders().set(
+            "X-Content-Type-Options",
+            "nosniff"
+        );
+
+        exchange.sendResponseHeaders(
+            status,
+            conteudo.length
+        );
+
         exchange.getResponseBody().write(conteudo);
     }
 
