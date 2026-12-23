@@ -80,7 +80,22 @@ public class AuthController {
             Object usuarioObj = dados.get("usuario");
             Object senhaObj = dados.get("senha");
 
-         
+         if (!(usuarioObj instanceof String)
+        || !(senhaObj instanceof String)) {
+
+    throw new IllegalArgumentException(
+        "Os campos utilizador e palavra-passe são obrigatórios."
+    );
+}
+
+String usuario = (String) usuarioObj;
+String senha = (String) senhaObj;
+
+if (usuario.isBlank() || senha.isEmpty()) {
+    throw new IllegalArgumentException(
+        "Os campos utilizador e palavra-passe são obrigatórios."
+    );
+}
 
             String token = authService.autenticar(
                 usuario,
