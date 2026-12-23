@@ -1,5 +1,5 @@
-package backend.src.controllers;
 
+package backend.src.controllers;
 
 import backend.src.models.Funcionario;
 import backend.src.services.AuthService;
@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 public class FuncionarioController {
+
+    private static final int LIMITE_CORPO = 65536;
 
     private final FuncionarioService funcionarioService;
     private final AuthService authService;
@@ -71,9 +73,13 @@ public class FuncionarioController {
                 int id;
 
                 try {
+                    if (!identificador.matches("[0-9]+")) {
+                        throw new NumberFormatException();
+                    }
+
                     id = Integer.parseInt(identificador);
 
-                    if (id <= 0 || identificador.contains("/")) {
+                    if (id <= 0) {
                         throw new NumberFormatException();
                     }
 
@@ -99,15 +105,29 @@ public class FuncionarioController {
                 "message", "Método ou endpoint não permitido."
             ));
 
+        } catch (UnsupportedMediaTypeException e) {
+
+            responder(exchange, 415, Map.of(
+                "message", "O pedido deve utilizar application/json."
+            ));
+
         } catch (IllegalArgumentException e) {
+
             responder(exchange, 400, Map.of(
                 "message", e.getMessage()
             ));
 
         } catch (IOException e) {
-            responder(exchange, 500, Map.of(
-                "message", "Erro ao aceder aos dados dos funcionários."
-            ));
+
+            System.err.println(
+                "Erro ao processar funcionários: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } finally {
+            exchange.close();
         }
     }
 
@@ -123,6 +143,8 @@ public class FuncionarioController {
     }
 
     private void cadastrar(HttpExchange exchange) throws IOException {
+
+        validarContentType(exchange);
 
         Map<String, Object> dados = lerCorpo(exchange);
 
@@ -147,6 +169,8 @@ public class FuncionarioController {
             HttpExchange exchange,
             int id
     ) throws IOException {
+
+        validarContentType(exchange);
 
         Map<String, Object> dados = lerCorpo(exchange);
 
@@ -205,15 +229,35 @@ public class FuncionarioController {
         return autorizacao.substring(7).trim();
     }
 
+    private void validarContentType(HttpExchange exchange) {
+
+        String contentType = exchange.getRequestHeaders()
+            .getFirst("Content-Type");
+
+        if (contentType == null
+                || !contentType.split(";")[0].trim()
+                    .equalsIgnoreCase("application/json")) {
+
+            throw new UnsupportedMediaTypeException();
+        }
+    }
+
     private Map<String, Object> lerCorpo(
             HttpExchange exchange
     ) throws IOException {
 
-        byte[] bytes = exchange.getRequestBody().readNBytes(65537);
+        byte[] bytes = exchange.getRequestBody()
+            .readNBytes(LIMITE_CORPO + 1);
 
-        if (bytes.length > 65536) {
+        if (bytes.length > LIMITE_CORPO) {
             throw new IllegalArgumentException(
                 "O corpo do pedido é demasiado grande."
+            );
+        }
+
+        if (bytes.length == 0) {
+            throw new IllegalArgumentException(
+                "O corpo do pedido está vazio."
             );
         }
 
@@ -251,7 +295,15 @@ public class FuncionarioController {
             );
         }
 
-        return ((Number) valor).doubleValue();
+        double numero = ((Number) valor).doubleValue();
+
+        if (!Double.isFinite(numero)) {
+            throw new IllegalArgumentException(
+                "O campo " + campo + " deve conter um número válido."
+            );
+        }
+
+        return numero;
     }
 
     private Map<String, Object> converterFuncionario(
@@ -287,6 +339,9 @@ public class FuncionarioController {
 
         exchange.sendResponseHeaders(status, conteudo.length);
         exchange.getResponseBody().write(conteudo);
-        exchange.close();
+    }
+
+    private static class UnsupportedMediaTypeException
+            extends RuntimeException {
     }
 }
