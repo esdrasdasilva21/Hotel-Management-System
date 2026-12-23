@@ -17,6 +17,16 @@ const LOGIN_CONFIG = Object.freeze({
 
 // 2. REFERÊNCIAS DOM
 
+const DOM = {
+    loginForm: document.getElementById('loginForm'),
+    passwordToggle: document.getElementById('passwordToggle'),
+
+    usuario: document.getElementById('usuario'),
+    senha: document.getElementById('senha'),
+    btnLogin: document.getElementById('btnLogin'),
+
+
+
 
 
     containerUsuario: document.getElementById('containerUsuario'),
@@ -31,16 +41,18 @@ const LOGIN_CONFIG = Object.freeze({
 // 3. VALIDAÇÃO DO DOM
 
 function validateDOM() {
-    const requiredElements = [
-        'usuario',
-        'senha',
-        'btnLogin',
-        'containerUsuario',
-        'containerSenha',
-        'usuarioError',
-        'senhaError',
-        'successMessage'
-    ];
+  const requiredElements = [
+    'loginForm',
+    'passwordToggle',
+    'usuario',
+    'senha',
+    'btnLogin',
+    'containerUsuario',
+    'containerSenha',
+    'usuarioError',
+    'senhaError',
+    'successMessage'
+];
 
     const missingElements = requiredElements.filter(
         element => DOM[element] === null
