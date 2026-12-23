@@ -105,10 +105,10 @@ public class AuthController {
 
             responder(exchange, 200, resposta);
 
-        } catch (IllegalArgumentException e) {
+               } catch (CorpoExcessivoException e) {
 
-            responder(exchange, 400, Map.of(
-                "message", "Pedido JSON inválido."
+            responder(exchange, 413, Map.of(
+                "message", "O pedido excede o tamanho permitido."
             ));
 
         } catch (IOException e) {
