@@ -219,7 +219,32 @@ function getLoginErrorMessage(error) {
     return 'Ocorreu um erro inesperado durante a autenticação.';
 }
 
+function handleLoginResponse(response, data) {
+    if (!response.ok) {
+        showLoginError(
+            typeof data.message === 'string'
+                ? data.message
+                : 'Utilizador ou palavra-passe incorrectos.'
+        );
 
+        return false;
+    }
+
+    if (
+        typeof data.token !== 'string' ||
+        !data.token ||
+        typeof data.usuario !== 'string' ||
+        !data.usuario
+    ) {
+        throw new Error('Resposta de autenticação incompleta.');
+    }
+
+    AuthSession.save(data.token, data.usuario);
+
+    DOM.successMessage.classList.add('active');
+
+    return true;
+}
 
 // 9. AUTENTICAÇÃO
 
