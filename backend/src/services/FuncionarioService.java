@@ -82,3 +82,24 @@ public class FuncionarioService {
                 "Não existem mais identificadores disponíveis."
             );
         }
+
+          int proximaSequencia = proximoId + 1;
+
+        // Reservar o próximo ID antes de guardar o funcionário.
+        guardarSequencia(proximaSequencia);
+
+        // O ID fica consumido mesmo que a gravação seguinte falhe.
+        proximoId = proximaSequencia;
+
+        List<Funcionario> novosFuncionarios =
+            new ArrayList<>(funcionarios);
+
+        novosFuncionarios.add(funcionario);
+
+        // Persistir antes de alterar a lista em memória.
+        guardarFuncionarios(novosFuncionarios);
+
+        funcionarios.add(funcionario);
+
+        return funcionario;
+    }
