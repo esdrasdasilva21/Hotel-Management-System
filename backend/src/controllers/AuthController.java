@@ -105,31 +105,36 @@ public class AuthController {
 
             responder(exchange, 200, resposta);
 
-                      } catch (IllegalArgumentException e) {
+                     } catch (CorpoExcessivoException e) {
 
-            responder(exchange, 400, Map.of(
-                "message", "Pedido JSON inválido."
-            ));
+    responder(exchange, 413, Map.of(
+        "message", "O pedido excede o tamanho permitido."
+    ));
 
-        } catch (IOException e) {
+} catch (IllegalArgumentException e) {
 
-            throw e;
+    responder(exchange, 400, Map.of(
+        "message", "Pedido JSON inválido."
+    ));
 
-        } catch (Exception e) {
+} catch (IOException e) {
 
-            System.err.println(
-                "Erro interno no login: " + e.getClass().getSimpleName()
-            );
+    throw e;
 
-            responder(exchange, 500, Map.of(
-                "message", "Erro interno do servidor."
-            ));
+} catch (Exception e) {
 
-        } finally {
-            exchange.close();
-        }
-    }
+    System.err.println(
+        "Erro interno no login: " + e.getClass().getSimpleName()
+    );
 
+    responder(exchange, 500, Map.of(
+        "message", "Erro interno do servidor."
+    ));
+
+} finally {
+    exchange.close();
+}
+}
     private long obterContentLength(HttpExchange exchange) {
 
         String valor = exchange.getRequestHeaders()
