@@ -228,3 +228,59 @@ public class FuncionarioService {
     private String normalizarBI(String bi) {
         return bi.trim().toUpperCase(Locale.ROOT);
     }
+
+     private boolean biExiste(String bi) {
+        return funcionarios.stream().anyMatch(
+            f -> f.getBi().equalsIgnoreCase(bi.trim())
+        );
+    }
+
+    private boolean telefoneExiste(String telefone, int idIgnorado) {
+        return funcionarios.stream().anyMatch(
+            f -> f.getTelefone().equals(telefone.trim())
+                && f.getId() != idIgnorado
+        );
+    }
+
+    // Carregar dados do ficheiro
+    private void carregarFuncionarios() throws IOException {
+
+        Files.createDirectories(ficheiro.getParent());
+
+        if (!Files.exists(ficheiro)) {
+            if (Files.exists(ficheiroSequencia)) {
+                throw new IOException(
+                    "Existe uma sequência de funcionários, "
+                    + "mas o ficheiro de funcionários não existe."
+                );
+            }
+
+            guardarSequencia(1);
+            return;
+        }
+
+        List<String> linhas = Files.readAllLines(
+            ficheiro,
+            StandardCharsets.UTF_8
+        );
+
+        int maiorId = 0;
+
+        Set<Integer> ids = new HashSet<>();
+        Set<String> bis = new HashSet<>();
+        Set<String> telefones = new HashSet<>();
+
+        try {
+            for (String linha : linhas) {
+
+                if (linha.isBlank()) {
+                    continue;
+                }
+
+                String[] campos = linha.split(";", -1);
+
+                if (campos.length != 7) {
+                    throw new IOException(
+                        "Registo inválido no ficheiro de funcionários."
+                    );
+                }
