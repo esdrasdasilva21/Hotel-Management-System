@@ -9,6 +9,7 @@ import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -105,43 +106,65 @@ public class AuthController {
 
             responder(exchange, 200, resposta);
 
-                     } catch (CorpoExcessivoException e) {
+        } catch (CorpoExcessivoException e) {
 
-    responder(exchange, 413, Map.of(
-        "message", "O pedido excede o tamanho permitido."
-    ));
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 413, Map.of(
+                    "message", "O pedido excede o tamanho permitido."
+                ));
+            }
 
-} catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
 
-    responder(exchange, 400, Map.of(
-        "message", "Pedido JSON inválido."
-    ));
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 400, Map.of(
+                    "message", "Pedido JSON inválido."
+                ));
+            }
 
-} catch (IOException e) {
+        } catch (IOException e) {
 
-    throw e;
+            System.err.println(
+                "Erro de comunicação no login: "
+                + e.getClass().getSimpleName()
+            );
 
-} catch (Exception e) {
+            throw e;
 
-    System.err.println(
-        "Erro interno no login: " + e.getClass().getSimpleName()
-    );
+        } catch (Exception e) {
 
-    responder(exchange, 500, Map.of(
-        "message", "Erro interno do servidor."
-    ));
+            System.err.println(
+                "Erro interno no login: "
+                + e.getClass().getSimpleName()
+            );
 
-} finally {
-    exchange.close();
-}
-}
+            if (exchange.getResponseCode() == -1) {
+                responder(exchange, 500, Map.of(
+                    "message", "Erro interno do servidor."
+                ));
+            }
+
+        } finally {
+            exchange.close();
+        }
+    }
+
     private long obterContentLength(HttpExchange exchange) {
 
         String valor = exchange.getRequestHeaders()
             .getFirst("Content-Length");
 
         try {
-            return Long.parseLong(valor);
+            long tamanho = Long.parseLong(valor);
+
+            if (tamanho < 0) {
+                throw new IllegalArgumentException(
+                    "Content-Length inválido."
+                );
+            }
+
+            return tamanho;
+
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
                 "Content-Length inválido."
@@ -168,17 +191,9 @@ public class AuthController {
             if (total > LIMITE_CORPO) {
                 throw new CorpoExcessivoException();
             }
-
-            if (total == buffer.length) {
-                break;
-            }
         }
 
-        if (total > LIMITE_CORPO) {
-            throw new CorpoExcessivoException();
-        }
-
-        return java.util.Arrays.copyOf(buffer, total);
+        return Arrays.copyOf(buffer, total);
     }
 
     private void responder(
