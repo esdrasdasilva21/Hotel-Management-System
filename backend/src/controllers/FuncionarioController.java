@@ -261,9 +261,7 @@ public class FuncionarioController {
             .readNBytes(LIMITE_CORPO + 1);
 
         if (bytes.length > LIMITE_CORPO) {
-            throw new IllegalArgumentException(
-                "O corpo do pedido é demasiado grande."
-            );
+    throw new CorpoExcessivoException();
         }
 
         if (bytes.length == 0) {
@@ -276,7 +274,9 @@ public class FuncionarioController {
 
         return JsonUtil.parseObject(corpo);
     }
-
+    private static class CorpoExcessivoException
+        extends RuntimeException {
+}
     private String obterTexto(
             Map<String, Object> dados,
             String campo
