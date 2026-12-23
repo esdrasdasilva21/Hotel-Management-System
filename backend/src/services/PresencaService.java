@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
@@ -275,7 +274,74 @@ public class PresencaService {
         escreverAtomicamente(ficheiro, linhas);
     }
 
-   
+   private void guardarSequencia() {
+    guardarSequencia(proximoId);
+}
+
+private void guardarSequencia(int sequencia) {
+
+    escreverAtomicamente(
+        ficheiroSequencia,
+        List.of(String.valueOf(sequencia))
+    );
+}
+
+private void escreverAtomicamente(
+        Path destino,
+        List<String> linhas
+) {
+
+    Path temporario = destino.resolveSibling(
+        destino.getFileName() + ".tmp"
+    );
+
+    try {
+
+        Files.createDirectories(destino.getParent());
+
+        Files.write(
+            temporario,
+            linhas,
+            StandardCharsets.UTF_8
+        );
+
+        try {
+
+            Files.move(
+                temporario,
+                destino,
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE
+            );
+
+        } catch (AtomicMoveNotSupportedException e) {
+
+            Files.move(
+                temporario,
+                destino,
+                StandardCopyOption.REPLACE_EXISTING
+            );
+        }
+
+    } catch (IOException e) {
+
+        throw new IllegalStateException(
+            "Erro ao guardar os dados de presenças.",
+            e
+        );
+
+    } finally {
+
+        try {
+            Files.deleteIfExists(temporario);
+
+        } catch (IOException e) {
+            System.err.println(
+                "Não foi possível remover um ficheiro temporário."
+            );
+        }
+    }
+}
     private void validarEstado(String estado) {
 
         if (!"Presente".equals(estado)
