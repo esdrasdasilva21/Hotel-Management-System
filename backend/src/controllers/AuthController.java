@@ -1,4 +1,3 @@
-```java
 package backend.src.controllers;
 
 import backend.src.services.AuthService;
@@ -456,4 +455,3 @@ public class AuthController {
         }
     }
 }
-```
