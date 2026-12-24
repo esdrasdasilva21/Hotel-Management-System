@@ -654,7 +654,13 @@ public class ContaFuncionarioService {
 
                 boolean ativa = Boolean.parseBoolean(campos[5]);
 
-                
+                                if (uuid.isBlank()
+                        || usuario.isBlank()
+                        || iteracoes < 100_000
+                        || (!campos[5].equals("true")
+                            && !campos[5].equals("false"))) {
+                    throw new IllegalArgumentException();
+                        }
 
                 if (!campos[5].equals("true")
                         && !campos[5].equals("false")) {
