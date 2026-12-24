@@ -110,8 +110,21 @@ PresencaService presencaService =
                 "/",
                 ServidorHotel::servirFrontend
             );
-            
-            // Executor de pedidos HTTP
+             servidor.createContext(
+                    "/api/auth/login",
+                    authController::login
+                );
+
+                servidor.createContext(
+                    "/api/auth/ativar",
+                    authController::ativar
+                );
+
+                servidor.createContext(
+                    "/api/auth/ativacoes",
+                    authController::emitirAtivacao
+                );
+                            // Executor de pedidos HTTP
             ExecutorService executor =
                 Executors.newFixedThreadPool(10);
 
