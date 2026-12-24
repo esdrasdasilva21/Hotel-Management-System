@@ -1,7 +1,8 @@
-
+```java
 package backend.src.controllers;
 
 import backend.src.services.AuthService;
+import backend.src.services.ContaFuncionarioService;
 import backend.src.utils.JsonUtil;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -18,10 +19,20 @@ public class AuthController {
     private static final int LIMITE_CORPO = 16 * 1024;
 
     private final AuthService authService;
+    private final ContaFuncionarioService contaFuncionarioService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            ContaFuncionarioService contaFuncionarioService
+    ) {
         this.authService = authService;
+        this.contaFuncionarioService = contaFuncionarioService;
     }
+
+    // =========================================================
+    // LOGIN
+    // POST /api/auth/login
+    // =========================================================
 
     public void login(HttpExchange exchange) throws IOException {
 
@@ -33,74 +44,20 @@ public class AuthController {
                 return;
             }
 
-            String contentType = exchange.getRequestHeaders()
-                .getFirst("Content-Type");
+            Map<String, Object> dados = lerDados(exchange);
 
-            if (contentType == null
-                    || !contentType.split(";")[0].trim()
-                        .equalsIgnoreCase("application/json")) {
+            String usuario = obterTexto(dados, "usuario");
+            String senha = obterTexto(dados, "senha");
 
-                responder(exchange, 415, Map.of(
-                    "message", "O pedido deve utilizar application/json."
-                ));
-                return;
-            }
-
-            long tamanho = exchange.getRequestHeaders()
-                .getFirst("Content-Length") == null
-                ? -1
-                : obterContentLength(exchange);
-
-            if (tamanho > LIMITE_CORPO) {
-                responder(exchange, 413, Map.of(
-                    "message", "O pedido excede o tamanho permitido."
-                ));
-                return;
-            }
-
-            byte[] corpoBytes = lerCorpoLimitado(
-                exchange.getRequestBody()
-            );
-
-            if (corpoBytes.length == 0) {
+            if (usuario.isBlank() || senha.isEmpty()) {
                 responder(exchange, 400, Map.of(
-                    "message", "O corpo do pedido está vazio."
+                    "message",
+                    "Os campos utilizador e palavra-passe são obrigatórios."
                 ));
                 return;
             }
 
-            String corpo = new String(
-                corpoBytes,
-                StandardCharsets.UTF_8
-            );
-
-            Map<String, Object> dados =
-                JsonUtil.parseObject(corpo);
-
-            Object usuarioObj = dados.get("usuario");
-            Object senhaObj = dados.get("senha");
-
-         if (!(usuarioObj instanceof String)
-        || !(senhaObj instanceof String)) {
-
-    throw new IllegalArgumentException(
-        "Os campos utilizador e palavra-passe são obrigatórios."
-    );
-}
-
-String usuario = (String) usuarioObj;
-String senha = (String) senhaObj;
-
-if (usuario.isBlank() || senha.isEmpty()) {
-    throw new IllegalArgumentException(
-        "Os campos utilizador e palavra-passe são obrigatórios."
-    );
-}
-
-            String token = authService.autenticar(
-                usuario,
-                senha
-            );
+            String token = authService.autenticar(usuario, senha);
 
             if (token == null) {
                 responder(exchange, 401, Map.of(
@@ -113,25 +70,20 @@ if (usuario.isBlank() || senha.isEmpty()) {
             Map<String, Object> resposta = new LinkedHashMap<>();
 
             resposta.put("token", token);
-            resposta.put("usuario", usuario);
+            resposta.put("usuario", authService.obterUsuario(token));
+            resposta.put("perfil", authService.obterPerfil(token));
 
             responder(exchange, 200, resposta);
 
         } catch (CorpoExcessivoException e) {
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 413, Map.of(
-                    "message", "O pedido excede o tamanho permitido."
-                ));
-            }
+            responderSeNecessario(exchange, 413,
+                "O pedido excede o tamanho permitido.");
 
         } catch (IllegalArgumentException e) {
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 400, Map.of(
-                    "message", "Pedido JSON inválido."
-                ));
-            }
+            responderSeNecessario(exchange, 400,
+                "Pedido JSON inválido ou campos obrigatórios em falta.");
 
         } catch (IOException e) {
 
@@ -149,21 +101,270 @@ if (usuario.isBlank() || senha.isEmpty()) {
                 + e.getClass().getSimpleName()
             );
 
-            if (exchange.getResponseCode() == -1) {
-                responder(exchange, 500, Map.of(
-                    "message", "Erro interno do servidor."
-                ));
-            }
+            responderSeNecessario(exchange, 500,
+                "Erro interno do servidor.");
 
         } finally {
             exchange.close();
         }
     }
 
-    private long obterContentLength(HttpExchange exchange) {
+    // =========================================================
+    // ACTIVAR CONTA DE FUNCIONÁRIO
+    // POST /api/auth/ativar
+    // =========================================================
 
-        String valor = exchange.getRequestHeaders()
+    public void ativar(HttpExchange exchange) throws IOException {
+
+        try {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+                return;
+            }
+
+            Map<String, Object> dados = lerDados(exchange);
+
+            String codigo = obterTexto(dados, "codigo");
+            String usuario = obterTexto(dados, "usuario");
+            String senha = obterTexto(dados, "senha");
+
+            if (codigo.isBlank()
+                    || usuario.isBlank()
+                    || senha.isEmpty()) {
+
+                responder(exchange, 400, Map.of(
+                    "message",
+                    "Código, utilizador e palavra-passe são obrigatórios."
+                ));
+                return;
+            }
+
+            boolean ativada = contaFuncionarioService.ativarConta(
+                codigo,
+                usuario,
+                senha
+            );
+
+            if (!ativada) {
+                responder(exchange, 400, Map.of(
+                    "message",
+                    "Código inválido, expirado ou já utilizado, ou utilizador indisponível."
+                ));
+                return;
+            }
+
+            responder(exchange, 200, Map.of(
+                "message",
+                "Conta activada com sucesso. Já pode iniciar sessão."
+            ));
+
+        } catch (CorpoExcessivoException e) {
+
+            responderSeNecessario(exchange, 413,
+                "O pedido excede o tamanho permitido.");
+
+        } catch (IllegalArgumentException e) {
+
+            responderSeNecessario(exchange, 400,
+                e.getMessage() == null
+                    ? "Dados de activação inválidos."
+                    : e.getMessage());
+
+        } catch (IOException e) {
+
+            System.err.println(
+                "Erro de comunicação na activação: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                "Erro interno na activação: "
+                + e.getClass().getSimpleName()
+            );
+
+            responderSeNecessario(exchange, 500,
+                "Erro interno do servidor.");
+
+        } finally {
+            exchange.close();
+        }
+    }
+
+    // =========================================================
+    // EMITIR CÓDIGO DE ACTIVAÇÃO
+    // POST /api/auth/ativacoes
+    // Exclusivo do administrador
+    // =========================================================
+
+    public void emitirAtivacao(HttpExchange exchange)
+            throws IOException {
+
+        try {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+                return;
+            }
+
+            String token = obterToken(exchange);
+
+            if (token == null || !authService.esAdministrador(token)) {
+                responder(exchange, 403, Map.of(
+                    "message",
+                    "Apenas o administrador pode emitir códigos de activação."
+                ));
+                return;
+            }
+
+            Map<String, Object> dados = lerDados(exchange);
+
+            String uuidFuncionario =
+                obterTexto(dados, "uuidFuncionario");
+
+            if (uuidFuncionario.isBlank()) {
+                responder(exchange, 400, Map.of(
+                    "message",
+                    "O UUID do funcionário é obrigatório."
+                ));
+                return;
+            }
+
+            String codigo =
+                contaFuncionarioService.gerarCodigoAtivacao(
+                    uuidFuncionario
+                );
+
+            Map<String, Object> resposta = new LinkedHashMap<>();
+
+            resposta.put("message", "Código de activação gerado com sucesso.");
+            resposta.put("codigo", codigo);
+            resposta.put("validadeHoras", 24);
+
+            responder(exchange, 200, resposta);
+
+        } catch (CorpoExcessivoException e) {
+
+            responderSeNecessario(exchange, 413,
+                "O pedido excede o tamanho permitido.");
+
+        } catch (IllegalArgumentException e) {
+
+            responderSeNecessario(exchange, 400,
+                e.getMessage() == null
+                    ? "Dados inválidos."
+                    : e.getMessage());
+
+        } catch (IOException e) {
+
+            System.err.println(
+                "Erro de comunicação na emissão de activação: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                "Erro interno na emissão de activação: "
+                + e.getClass().getSimpleName()
+            );
+
+            responderSeNecessario(exchange, 500,
+                "Erro interno do servidor.");
+
+        } finally {
+            exchange.close();
+        }
+    }
+
+    // =========================================================
+    // LEITURA E VALIDAÇÃO DO JSON
+    // =========================================================
+
+    private Map<String, Object> lerDados(HttpExchange exchange)
+            throws IOException {
+
+        String contentType = exchange.getRequestHeaders()
+            .getFirst("Content-Type");
+
+        if (contentType == null
+                || !contentType.split(";")[0].trim()
+                    .equalsIgnoreCase("application/json")) {
+
+            throw new IllegalArgumentException(
+                "O pedido deve utilizar application/json."
+            );
+        }
+
+        String contentLength = exchange.getRequestHeaders()
             .getFirst("Content-Length");
+
+        if (contentLength != null) {
+            long tamanho = obterContentLength(contentLength);
+
+            if (tamanho > LIMITE_CORPO) {
+                throw new CorpoExcessivoException();
+            }
+        }
+
+        byte[] corpoBytes = lerCorpoLimitado(
+            exchange.getRequestBody()
+        );
+
+        if (corpoBytes.length == 0) {
+            throw new IllegalArgumentException(
+                "O corpo do pedido está vazio."
+            );
+        }
+
+        String corpo = new String(
+            corpoBytes,
+            StandardCharsets.UTF_8
+        );
+
+        return JsonUtil.parseObject(corpo);
+    }
+
+    private String obterTexto(
+            Map<String, Object> dados,
+            String campo
+    ) {
+
+        Object valor = dados.get(campo);
+
+        if (!(valor instanceof String)) {
+            throw new IllegalArgumentException(
+                "O campo " + campo + " é obrigatório e deve ser texto."
+            );
+        }
+
+        return (String) valor;
+    }
+
+    private String obterToken(HttpExchange exchange) {
+
+        String autorizacao = exchange.getRequestHeaders()
+            .getFirst("Authorization");
+
+        if (autorizacao == null
+                || !autorizacao.startsWith("Bearer ")) {
+            return null;
+        }
+
+        String token = autorizacao.substring(7).trim();
+
+        return token.isEmpty() ? null : token;
+    }
+
+    private long obterContentLength(String valor) {
 
         try {
             long tamanho = Long.parseLong(valor);
@@ -207,6 +408,10 @@ if (usuario.isBlank() || senha.isEmpty()) {
         return Arrays.copyOf(buffer, total);
     }
 
+    // =========================================================
+    // RESPOSTAS HTTP
+    // =========================================================
+
     private void responder(
             HttpExchange exchange,
             int status,
@@ -230,6 +435,19 @@ if (usuario.isBlank() || senha.isEmpty()) {
         exchange.getResponseBody().write(resposta);
     }
 
+    private void responderSeNecessario(
+            HttpExchange exchange,
+            int status,
+            String mensagem
+    ) throws IOException {
+
+        if (exchange.getResponseCode() == -1) {
+            responder(exchange, status, Map.of(
+                "message", mensagem
+            ));
+        }
+    }
+
     private static class CorpoExcessivoException
             extends IllegalArgumentException {
 
@@ -238,3 +456,4 @@ if (usuario.isBlank() || senha.isEmpty()) {
         }
     }
 }
+```
