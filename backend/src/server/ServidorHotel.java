@@ -57,8 +57,7 @@ PresencaService presencaService =
                 );
 
             // Controladores
-            AuthController authController =
-                new AuthController(authService);
+           
 
             FuncionarioController funcionarioController =
                 new FuncionarioController(
