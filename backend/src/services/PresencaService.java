@@ -52,6 +52,32 @@ public class PresencaService {
     public synchronized List<Presenca> listar() {
         return new ArrayList<>(presencas);
     }
+    public synchronized List<Presenca> listarPorFuncionarioUuid(
+        String uuid
+) {
+
+    if (uuid == null || uuid.isBlank()) {
+        return List.of();
+    }
+
+    Funcionario funcionario =
+        funcionarioService.procurarPorUuid(uuid);
+
+    if (funcionario == null) {
+        return List.of();
+    }
+
+    List<Presenca> resultado = new ArrayList<>();
+
+    for (Presenca presenca : presencas) {
+
+        if (presenca.getIdFuncionario() == funcionario.getId()) {
+            resultado.add(presenca);
+        }
+    }
+
+    return resultado;
+}
     /*
  * Remove uma presença individual pelo seu identificador.
  *
