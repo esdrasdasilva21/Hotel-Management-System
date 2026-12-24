@@ -19,8 +19,8 @@ public class PresencaController {
 
     private static final int LIMITE_CORPO = 65536;
 
-    private static final String ROTA =
-        "/api/presencas";
+    private static final String ROTA = "/api/presencas";
+    private static final String ROTA_PROPRIA = ROTA + "/me";
 
     private final PresencaService presencaService;
     private final AuthService authService;
@@ -55,6 +55,54 @@ public class PresencaController {
 
                 responder(exchange, 404, Map.of(
                     "message", "Endpoint não encontrado."
+                ));
+                return;
+            }
+
+            /*
+             * Funcionário: consultar exclusivamente
+             * o próprio histórico de presenças.
+             */
+            if (caminho.equals(ROTA_PROPRIA)) {
+
+                if (!"GET".equalsIgnoreCase(metodo)) {
+                    responder(exchange, 405, Map.of(
+                        "message", "Método não permitido."
+                    ));
+                    return;
+                }
+
+                if (!authService.esFuncionario(token)) {
+                    responder(exchange, 403, Map.of(
+                        "message",
+                        "Apenas funcionários podem consultar esta rota."
+                    ));
+                    return;
+                }
+
+                String uuid =
+                    authService.obterUuidFuncionario(token);
+
+                if (uuid == null || uuid.isBlank()) {
+                    responder(exchange, 403, Map.of(
+                        "message",
+                        "Não foi possível identificar o funcionário."
+                    ));
+                    return;
+                }
+
+                listarPropriasPresencas(exchange, uuid);
+                return;
+            }
+
+            /*
+             * Todas as restantes operações são exclusivas
+             * do administrador.
+             */
+            if (!authService.esAdministrador(token)) {
+                responder(exchange, 403, Map.of(
+                    "message",
+                    "Não tem permissões para gerir presenças."
                 ));
                 return;
             }
@@ -142,6 +190,29 @@ public class PresencaController {
         }
     }
 
+    /*
+     * Consulta exclusiva do histórico do funcionário autenticado.
+     */
+    private void listarPropriasPresencas(
+            HttpExchange exchange,
+            String uuid
+    ) throws IOException {
+
+        List<Map<String, Object>> resposta =
+            new ArrayList<>();
+
+        for (Presenca p :
+                presencaService.listarPorFuncionarioUuid(uuid)) {
+
+            resposta.add(converterPresenca(p));
+        }
+
+        responder(exchange, 200, resposta);
+    }
+
+    /*
+     * Consulta administrativa de todo o histórico.
+     */
     private void listar(HttpExchange exchange)
             throws IOException {
 
