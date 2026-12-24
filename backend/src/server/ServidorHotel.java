@@ -37,7 +37,18 @@ public class ServidorHotel {
             );
 
             // Serviços partilhados
-            
+            // Serviços partilhados
+FuncionarioService funcionarioService =
+    new FuncionarioService();
+
+ContaFuncionarioService contaFuncionarioService =
+    new ContaFuncionarioService(funcionarioService);
+
+AuthService authService =
+    new AuthService(contaFuncionarioService);
+
+PresencaService presencaService =
+    new PresencaService(funcionarioService);
 
             RelatorioService relatorioService =
                 new RelatorioService(
