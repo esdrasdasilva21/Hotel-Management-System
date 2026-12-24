@@ -1,4 +1,3 @@
-```java
 package backend.src.controllers;
 
 import backend.src.models.Funcionario;
