@@ -4,7 +4,7 @@ import backend.src.controllers.AuthController;
 import backend.src.controllers.FuncionarioController;
 import backend.src.controllers.PresencaController;
 import backend.src.controllers.RelatorioController;
-
+import backend.src.services.ContaFuncionarioService;
 import backend.src.services.AuthService;
 import backend.src.services.FuncionarioService;
 import backend.src.services.PresencaService;
@@ -37,13 +37,7 @@ public class ServidorHotel {
             );
 
             // Serviços partilhados
-            AuthService authService = new AuthService();
-
-            FuncionarioService funcionarioService =
-                new FuncionarioService();
-
-            PresencaService presencaService =
-                new PresencaService(funcionarioService);
+            
 
             RelatorioService relatorioService =
                 new RelatorioService(
