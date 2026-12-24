@@ -57,7 +57,10 @@ PresencaService presencaService =
                 );
 
             // Controladores
-           
+           AuthController authController = new AuthController(
+                authService,
+                contaFuncionarioService
+                     );
 
             FuncionarioController funcionarioController =
                 new FuncionarioController(
@@ -107,7 +110,7 @@ PresencaService presencaService =
                 "/",
                 ServidorHotel::servirFrontend
             );
-
+            
             // Executor de pedidos HTTP
             ExecutorService executor =
                 Executors.newFixedThreadPool(10);
