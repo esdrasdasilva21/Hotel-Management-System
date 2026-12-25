@@ -23,15 +23,18 @@ public class FuncionarioController {
     private final PresencaService presencaService;
     private final AuthService authService;
     private final ContaFuncionarioService contaFuncionarioService;
+
     public FuncionarioController(
-            FuncionarioService funcionarioService,
-            PresencaService presencaService,
-            AuthService authService
-    ) {
-        this.funcionarioService = funcionarioService;
-        this.presencaService = presencaService;
-        this.authService = authService;
-    }
+        FuncionarioService funcionarioService,
+        PresencaService presencaService,
+        AuthService authService,
+        ContaFuncionarioService contaFuncionarioService
+) {
+    this.funcionarioService = funcionarioService;
+    this.presencaService = presencaService;
+    this.authService = authService;
+    this.contaFuncionarioService = contaFuncionarioService;
+}
 
     // =========================================================
     // TRATAMENTO DOS PEDIDOS
