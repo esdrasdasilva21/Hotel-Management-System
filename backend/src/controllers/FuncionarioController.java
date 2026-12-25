@@ -370,31 +370,7 @@ public class FuncionarioController {
     // EXCLUSIVO DO ADMINISTRADOR
     // =========================================================
 
-    private void remover(
-            HttpExchange exchange,
-            int id
-    ) throws IOException {
 
-        boolean removido =
-            presencaService.removerFuncionario(id);
-
-        if (!removido) {
-
-            responder(exchange, 404, Map.of(
-                "message",
-                "Funcionário não encontrado."
-            ));
-
-            return;
-        }
-
-        responder(exchange, 200, Map.of(
-            "message",
-            "Funcionário removido com sucesso. "
-            + "O histórico associado foi eliminado "
-            + "e os restantes funcionários foram renumerados."
-        ));
-    }
 
     // =========================================================
     // OBTER TOKEN
