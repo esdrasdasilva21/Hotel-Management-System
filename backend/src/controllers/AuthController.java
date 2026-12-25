@@ -288,6 +288,142 @@ public class AuthController {
     // LEITURA E VALIDAÇÃO DO JSON
     // =========================================================
 
+
+    // =========================================================
+    // ALTERAR CREDENCIAIS DO FUNCIONÁRIO
+    // PUT /api/auth/credenciais
+    // =========================================================
+
+    public void alterarCredenciais(HttpExchange exchange)
+            throws IOException {
+
+        try {
+
+            if (!"PUT".equalsIgnoreCase(exchange.getRequestMethod())) {
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+                return;
+            }
+
+            String token = obterToken(exchange);
+
+            if (!authService.validarToken(token)) {
+                responder(exchange, 401, Map.of(
+                    "message", "Sessão inválida ou expirada."
+                ));
+                return;
+            }
+
+            if (!authService.esFuncionario(token)) {
+                responder(exchange, 403, Map.of(
+                    "message",
+                    "Apenas funcionários podem alterar as credenciais desta conta."
+                ));
+                return;
+            }
+
+            String uuid =
+                authService.obterUuidFuncionario(token);
+
+            if (uuid == null || uuid.isBlank()) {
+                responder(exchange, 403, Map.of(
+                    "message",
+                    "Não foi possível identificar a conta do funcionário."
+                ));
+                return;
+            }
+
+            Map<String, Object> dados = lerDados(exchange);
+
+            String senhaAtual = obterTexto(dados, "senhaAtual");
+            String novoUsuario = obterTexto(dados, "novoUsuario");
+            String novaSenha = obterTexto(dados, "novaSenha");
+
+            if (senhaAtual.isEmpty()
+                    || novoUsuario.isBlank()
+                    || novaSenha.isEmpty()) {
+
+                responder(exchange, 400, Map.of(
+                    "message",
+                    "Todos os campos são obrigatórios."
+                ));
+                return;
+            }
+
+            boolean alterada =
+                contaFuncionarioService.alterarCredenciais(
+                    uuid,
+                    senhaAtual,
+                    novoUsuario,
+                    novaSenha
+                );
+
+            if (!alterada) {
+                responder(exchange, 400, Map.of(
+                    "message",
+                    "Não foi possível alterar as credenciais. Verifique a palavra-passe actual e a disponibilidade do utilizador."
+                ));
+                return;
+            }
+
+            /*
+             * Invalidar todas as sessões anteriores
+             * deste funcionário.
+             */
+            authService.terminarSessoesFuncionario(uuid);
+
+            responder(exchange, 200, Map.of(
+                "message",
+                "Credenciais alteradas com sucesso. Inicie sessão novamente."
+            ));
+
+        } catch (CorpoExcessivoException e) {
+
+            responderSeNecessario(
+                exchange,
+                413,
+                "O pedido excede o tamanho permitido."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            responderSeNecessario(
+                exchange,
+                400,
+                e.getMessage() == null
+                    ? "Dados de credenciais inválidos."
+                    : e.getMessage()
+            );
+
+        } catch (IOException e) {
+
+            System.err.println(
+                "Erro de comunicação na alteração de credenciais: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                "Erro interno na alteração de credenciais: "
+                + e.getClass().getSimpleName()
+            );
+
+            responderSeNecessario(
+                exchange,
+                500,
+                "Erro interno do servidor."
+            );
+
+        } finally {
+            exchange.close();
+        }
+    }
+
+
     private Map<String, Object> lerDados(HttpExchange exchange)
             throws IOException {
 
