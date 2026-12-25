@@ -22,7 +22,7 @@ public class FuncionarioController {
     private final FuncionarioService funcionarioService;
     private final PresencaService presencaService;
     private final AuthService authService;
-
+    private final ContaFuncionarioService contaFuncionarioService;
     public FuncionarioController(
             FuncionarioService funcionarioService,
             PresencaService presencaService,
