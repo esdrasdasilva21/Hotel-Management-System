@@ -109,6 +109,10 @@ public class ServidorHotel {
                 "/api/auth/ativacoes",
                 authController::emitirAtivacao
             );
+            servidor.createContext(
+    "/api/auth/credenciais",
+    authController::alterarCredenciais
+);
 
             // =================================================
             // API DE FUNCIONÁRIOS
