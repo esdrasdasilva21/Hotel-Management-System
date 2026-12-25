@@ -5,7 +5,7 @@ import backend.src.services.AuthService;
 import backend.src.services.FuncionarioService;
 import backend.src.services.PresencaService;
 import backend.src.utils.JsonUtil;
-
+import backend.src.services.ContaFuncionarioService;
 import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
