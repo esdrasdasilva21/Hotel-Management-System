@@ -72,7 +72,13 @@ public class ServidorHotel {
                     contaFuncionarioService
                 );
 
-            
+            FuncionarioController funcionarioController =
+    new FuncionarioController(
+        funcionarioService,
+        presencaService,
+        authService,
+        contaFuncionarioService
+    );
 
             PresencaController presencaController =
                 new PresencaController(
