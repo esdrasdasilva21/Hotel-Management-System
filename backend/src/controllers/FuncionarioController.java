@@ -395,11 +395,7 @@ private void remover(
      * Remover a conta, as activações, o funcionário
      * e o histórico através da operação coordenada.
      */
-    boolean removido =
-        contaFuncionarioService.removerContaDefinitivamente(
-            uuid,
-            () -> presencaService.removerFuncionario(id)
-        );
+   
 
     if (!removido) {
         responder(exchange, 404, Map.of(
