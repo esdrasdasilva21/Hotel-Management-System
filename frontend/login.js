@@ -75,7 +75,43 @@ function validateDOM() {
 
 // 4. GESTÃO DA SESSÃO
 
+const AuthSession = {
+    save(token, usuario, perfil) {
+        if (
+            !token ||
+            !usuario ||
+            !['ADMIN', 'FUNCIONARIO'].includes(perfil)
+        ) {
+            throw new Error('Dados de autenticação inválidos.');
+        }
 
+        sessionStorage.setItem('token', token);
+        sessionStorage.setItem('usuario', usuario);
+        sessionStorage.setItem('perfil', perfil);
+    },
+
+    getToken() {
+        return sessionStorage.getItem('token');
+    },
+
+    getUser() {
+        return sessionStorage.getItem('usuario');
+    },
+
+    getProfile() {
+        return sessionStorage.getItem('perfil');
+    },
+
+    isAuthenticated() {
+        return Boolean(this.getToken());
+    },
+
+    clear() {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('usuario');
+        sessionStorage.removeItem('perfil');
+    }
+};
 
 // 5. RESPOSTAS DA API
 
