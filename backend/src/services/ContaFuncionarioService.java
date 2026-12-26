@@ -78,6 +78,58 @@ public class ContaFuncionarioService {
     // =====================================================
 
    
+public synchronized String gerarCodigoAtivacao(
+        String uuid
+) throws IOException {
+
+    validarFuncionario(uuid);
+
+    Conta contaExistente = contasPorUuid.get(uuid);
+
+    if (contaExistente != null && contaExistente.ativa) {
+        throw new IllegalStateException(
+            "Este funcionário já possui uma conta activa."
+        );
+    }
+
+    byte[] bytes = new byte[TAMANHO_CODIGO];
+
+    random.nextBytes(bytes);
+
+    String codigo = Base64.getUrlEncoder()
+        .withoutPadding()
+        .encodeToString(bytes);
+
+    String hashCodigo = calcularHashCodigo(codigo);
+
+    long expiracao = System.currentTimeMillis()
+        + VALIDADE_CODIGO;
+
+    Map<String, Ativacao> anterior =
+        new HashMap<>(ativacoes);
+
+    // Revogar códigos anteriores do mesmo funcionário.
+    ativacoes.entrySet().removeIf(
+        entrada -> entrada.getValue().uuid.equals(uuid)
+    );
+
+    ativacoes.put(
+        hashCodigo,
+        new Ativacao(uuid, expiracao)
+    );
+
+    try {
+        guardarAtivacoes();
+    } catch (IOException e) {
+        ativacoes.clear();
+        ativacoes.putAll(anterior);
+        throw e;
+    }
+
+    // O código original só é devolvido nesta operação.
+    return codigo;
+}
+
 
     // =====================================================
     // ACTIVAÇÃO DE CONTA
