@@ -214,14 +214,20 @@ public class AuthController {
 
             String token = obterToken(exchange);
 
-            if (token == null || !authService.esAdministrador(token)) {
-                responder(exchange, 403, Map.of(
-                    "message",
-                    "Apenas o administrador pode emitir códigos de activação."
-                ));
-                return;
-            }
+            if (!authService.validarToken(token)) {
+    responder(exchange, 401, Map.of(
+        "message", "Sessão inválida ou expirada."
+    ));
+    return;
+}
 
+if (!authService.esAdministrador(token)) {
+    responder(exchange, 403, Map.of(
+        "message",
+        "Apenas o administrador pode emitir códigos de activação."
+    ));
+    return;
+}
             Map<String, Object> dados = lerDados(exchange);
 
             String uuidFuncionario =
