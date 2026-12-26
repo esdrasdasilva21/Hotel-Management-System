@@ -115,6 +115,65 @@ public class AuthController {
     // POST /api/auth/ativar
     // =========================================================
 
+
+    // =========================================================
+    // TERMINAR SESSÃO
+    // POST /api/auth/logout
+    // =========================================================
+
+    public void logout(HttpExchange exchange) throws IOException {
+
+        try {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+                return;
+            }
+
+            String token = obterToken(exchange);
+
+            if (!authService.validarToken(token)) {
+                responder(exchange, 401, Map.of(
+                    "message", "Sessão inválida ou expirada."
+                ));
+                return;
+            }
+
+            authService.terminarSessao(token);
+
+            responder(exchange, 200, Map.of(
+                "message", "Sessão terminada com sucesso."
+            ));
+
+        } catch (IOException e) {
+
+            System.err.println(
+                "Erro de comunicação no logout: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                "Erro interno no logout: "
+                + e.getClass().getSimpleName()
+            );
+
+            responderSeNecessario(
+                exchange,
+                500,
+                "Erro interno do servidor."
+            );
+
+        } finally {
+            exchange.close();
+        }
+    }
+
+
     public void ativar(HttpExchange exchange) throws IOException {
 
         try {
