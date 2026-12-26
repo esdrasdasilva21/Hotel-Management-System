@@ -562,20 +562,54 @@ public synchronized boolean removerPresenca(int idPresenca) {
         );
     }
 
-    private void restaurarFicheiro(
-            Path caminho,
-            byte[] conteudo
-    ) throws IOException {
+  
+private void restaurarFicheiro(
+        Path caminho,
+        byte[] conteudo
+) throws IOException {
 
-        if (conteudo == null) {
-            Files.deleteIfExists(caminho);
-            return;
+    if (conteudo == null) {
+        Files.deleteIfExists(caminho);
+        return;
+    }
+
+    Files.createDirectories(caminho.getParent());
+
+    Path temporario = caminho.resolveSibling(
+        caminho.getFileName() + ".restore.tmp"
+    );
+
+    try {
+
+        // Escrever o conteúdo anterior num ficheiro temporário.
+        Files.write(temporario, conteudo);
+
+        try {
+
+            // Substituir o ficheiro definitivo atomicamente.
+            Files.move(
+                temporario,
+                caminho,
+                StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE
+            );
+
+        } catch (AtomicMoveNotSupportedException e) {
+
+            // Alternativa para sistemas sem suporte a ATOMIC_MOVE.
+            Files.move(
+                temporario,
+                caminho,
+                StandardCopyOption.REPLACE_EXISTING
+            );
         }
 
-        Files.createDirectories(caminho.getParent());
+    } finally {
 
-        Files.write(caminho, conteudo);
+        Files.deleteIfExists(temporario);
     }
+}
+
 
     private record EstadoFicheiros(
         byte[] presencas,
