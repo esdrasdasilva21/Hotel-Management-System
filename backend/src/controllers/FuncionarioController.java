@@ -395,7 +395,7 @@ private void remover(
      * Remover a conta, as activações, o funcionário
      * e o histórico através da operação coordenada.
      */
-       boolean removido =
+           boolean removido =
         contaFuncionarioService.removerContaDefinitivamente(
             uuid,
             () -> presencaService.removerFuncionario(id)
