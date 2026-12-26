@@ -351,3 +351,98 @@
   </div>
 </div>
 
+<!-- MODAL — CONFIRMAR EMISSÃO DE CÓDIGO -->
+<div
+  class="modal-overlay"
+  id="confirmCodigoOverlay"
+  onclick="if(event.target===this)fecharConfirmCodigo()"
+>
+  <div class="modal" style="max-width:430px">
+    <div class="modal-head">
+      <h3>Emitir Código de Activação</h3>
+      <button class="close-btn" onclick="fecharConfirmCodigo()">
+        <svg viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body" style="text-align:center;padding:28px">
+      <p id="confirmCodigoMensagem"
+         style="font-size:14px;color:var(--text);line-height:1.7">
+        Confirma a emissão de um novo código?
+      </p>
+
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">
+        O código terá validade de 24 horas.
+      </p>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="fecharConfirmCodigo()">
+        Cancelar
+      </button>
+
+      <button class="btn btn-primary" onclick="confirmarEmissaoCodigo()">
+        Emitir Código
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — CÓDIGO EMITIDO -->
+<div
+  class="modal-overlay"
+  id="codigoEmitidoOverlay"
+  onclick="if(event.target===this)fecharCodigoEmitido()"
+>
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head">
+      <h3>Código de Activação</h3>
+      <button class="close-btn" onclick="fecharCodigoEmitido()">
+        <svg viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body" style="text-align:center;padding:28px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+        Entrega este código ao funcionário para activar a sua conta.
+      </p>
+
+      <div
+        style="background:var(--surface2);border:1px dashed var(--gold);border-radius:10px;padding:18px;margin-bottom:16px"
+      >
+        <strong
+          id="codigoEmitidoTexto"
+          style="font-size:17px;letter-spacing:1.5px;overflow-wrap:anywhere;color:var(--gold)"
+        ></strong>
+      </div>
+
+      <button
+        class="btn btn-primary"
+        style="width:100%;justify-content:center"
+        onclick="copiarCodigoAtivacao()"
+      >
+        Copiar Código
+      </button>
+
+      <p style="font-size:12px;color:var(--muted);margin-top:16px">
+        Este código é apresentado apenas nesta ocasião e expira em 24 horas.
+      </p>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="fecharCodigoEmitido()">
+        Fechar
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
