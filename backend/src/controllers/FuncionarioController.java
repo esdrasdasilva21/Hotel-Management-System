@@ -410,9 +410,7 @@ private void remover(
     try {
 
         // Desactivar a conta, caso já exista.
-        if (contaFuncionarioService.temConta(uuid)) {
-            contaFuncionarioService.desativarConta(uuid);
-        }
+       
 
     } finally {
 
