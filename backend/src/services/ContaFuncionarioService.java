@@ -484,21 +484,7 @@ public synchronized boolean ativarConta(
         }
     }
 
-    private boolean usuarioExiste(
-            String usuario,
-            String uuidIgnorado
-    ) {
-
-        String normalizado = normalizarUsuario(usuario);
-
-        return contasPorUuid.values().stream()
-            .anyMatch(conta ->
-                conta.ativa
-                && !conta.uuid.equals(uuidIgnorado)
-                && normalizarUsuario(conta.usuario)
-                    .equals(normalizado)
-            );
-    }
+    
 
     private String normalizarUsuario(String usuario) {
 
