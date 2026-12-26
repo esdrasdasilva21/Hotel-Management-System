@@ -96,11 +96,15 @@ public class ServidorHotel {
             // API DE AUTENTICAÇÃO
             // =================================================
 
-            servidor.createContext(
+                       servidor.createContext(
                 "/api/auth/login",
                 authController::login
             );
 
+            servidor.createContext(
+                "/api/auth/logout",
+                authController::logout
+            );
             servidor.createContext(
                 "/api/auth/ativar",
                 authController::ativar
