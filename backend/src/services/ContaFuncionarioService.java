@@ -434,7 +434,56 @@ public synchronized boolean ativarConta(
         return conta != null && conta.ativa;
     }
 
-   
+  
+public synchronized List<ContaResumo> listarContas() {
+
+    List<ContaResumo> resultado = new ArrayList<>();
+
+    long agora = System.currentTimeMillis();
+
+    for (Funcionario funcionario : funcionarioService.listar()) {
+
+        String uuid = funcionario.getUuid();
+
+        Conta conta = contasPorUuid.get(uuid);
+
+        boolean ativacaoPendente = ativacoes.values().stream()
+            .anyMatch(ativacao ->
+                ativacao.uuid.equals(uuid)
+                && ativacao.expiracao > agora
+            );
+
+        String estado;
+        String usuario = "";
+
+        if (conta != null) {
+            usuario = conta.usuario;
+        }
+
+        if (conta != null && conta.ativa) {
+            estado = "ACTIVA";
+        } else if (ativacaoPendente) {
+            estado = "PENDENTE";
+        } else if (conta != null) {
+            estado = "INACTIVA";
+        } else {
+            estado = "SEM_CONTA";
+        }
+
+        resultado.add(
+            new ContaResumo(
+                funcionario.getId(),
+                uuid,
+                funcionario.getNome(),
+                usuario,
+                estado
+            )
+        );
+    }
+
+    return resultado;
+}
+
 
     // =====================================================
     // VALIDAÇÕES
@@ -932,8 +981,16 @@ private boolean usuarioExiste(
         }
     }
 
-    public record ContaAutenticada(
+   public record ContaAutenticada(
         String uuid,
         String usuario
-    ) {}
+) {}
+
+public record ContaResumo(
+        int idFuncionario,
+        String uuidFuncionario,
+        String nomeFuncionario,
+        String usuario,
+        String estado
+) { }
 }
