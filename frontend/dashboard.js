@@ -12,6 +12,7 @@ const API = 'http://localhost:8080/api';
 
 let funcionarios = [];
 let presencas = [];
+let contas = [];
 let editingId = null;
 let toastTimer = null;
 
@@ -191,6 +192,50 @@ async function carregarPresencas() {
     }
 }
 
+async function carregarContas() {
+    const tbody = document.getElementById('contas-tbody');
+
+    if (tbody) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center;padding:24px">
+                    A carregar contas...
+                </td>
+            </tr>
+        `;
+    }
+
+    try {
+        const response = await apiFetch('/auth/contas');
+        const data = await response.json();
+
+        if (!data || !Array.isArray(data.contas)) {
+            throw new Error('Formato de contas inválido.');
+        }
+
+        contas = data.contas;
+        renderContas();
+
+        return contas;
+
+    } catch (error) {
+        console.error('Erro ao carregar contas:', error);
+
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align:center;padding:24px">
+                        Não foi possível carregar as contas.
+                    </td>
+                </tr>
+            `;
+        }
+
+        toast(error.message || 'Erro ao carregar contas.', 'danger');
+        throw error;
+    }
+}
+
 // ══════════════════════════════════
 // NAVEGAÇÃO ENTRE PÁGINAS
 // ══════════════════════════════════
@@ -198,6 +243,7 @@ async function carregarPresencas() {
 const pageLabels = {
     dashboard: 'Dashboard',
     funcionarios: 'Funcionários',
+    contas: 'Gestão de Contas',
     presencas: 'Presenças',
     relatorio: 'Relatório'
 };
@@ -205,6 +251,7 @@ const pageLabels = {
 const pageCrumbs = {
     dashboard: 'Visão geral do sistema',
     funcionarios: 'Gerir funcionários',
+    contas: 'Gerir contas e acessos dos funcionários',
     presencas: 'Registar e listar presenças',
     relatorio: 'Análise de dados'
 };
@@ -255,6 +302,10 @@ async function showPage(id, link) {
         if (id === 'funcionarios') {
             await carregarFuncionarios();
             renderTable();
+        }
+
+        if (id === 'contas') {
+            await carregarContas();
         }
 
         if (id === 'presencas') {
@@ -569,6 +620,85 @@ async function confirmarDelete() {
             'danger'
         );
     }
+}
+
+// ══════════════════════════════════
+// RENDER — GESTÃO DE CONTAS
+// ══════════════════════════════════
+
+function renderContas() {
+    const tbody = document.getElementById('contas-tbody');
+
+    if (!tbody) return;
+
+    if (!contas.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">
+                    Nenhuma conta ou funcionário encontrado.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    const estados = {
+        ACTIVA: {
+            texto: 'Activa',
+            classe: 'badge-success'
+        },
+        PENDENTE: {
+            texto: 'Pendente',
+            classe: 'badge-warn'
+        },
+        INACTIVA: {
+            texto: 'Inactiva',
+            classe: 'badge-danger'
+        },
+        SEM_CONTA: {
+            texto: 'Sem conta',
+            classe: 'badge-gold'
+        }
+    };
+
+    tbody.innerHTML = contas.map(conta => {
+        const estado = estados[conta.estado] || {
+            texto: 'Desconhecido',
+            classe: 'badge-gold'
+        };
+
+        return `
+            <tr>
+                <td>
+                    <span class="badge badge-gold">
+                        #${escapeHTML(conta.idFuncionario)}
+                    </span>
+                </td>
+
+                <td>
+                    <strong>${escapeHTML(conta.nomeFuncionario || '—')}</strong>
+                </td>
+
+                <td>
+                    ${escapeHTML(conta.usuario || '—')}
+                </td>
+
+                <td>
+                    <span class="badge ${estado.classe}">
+                        ${estado.texto}
+                    </span>
+                </td>
+
+                <td>
+                    <span style="color:var(--muted);font-size:12px">
+                        ${conta.estado === 'ACTIVA'
+                            ? 'Conta activa'
+                            : 'Sem acção disponível'}
+                    </span>
+                </td>
+            </tr>
+        `;
+    }).join('');
 }
 
 // ══════════════════════════════════
