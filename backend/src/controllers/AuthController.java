@@ -314,7 +314,79 @@ if (!authService.esAdministrador(token)) {
     // Exclusivo do administrador
     // =========================================================
 
-   
+   // =========================================================
+// LISTAR CONTAS DOS FUNCIONÁRIOS
+// GET /api/auth/contas
+// Exclusivo do administrador
+// =========================================================
+
+public void listarContas(HttpExchange exchange)
+        throws IOException {
+
+    try {
+        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            responder(exchange, 405, Map.of(
+                "message", "Método não permitido."
+            ));
+            return;
+        }
+
+        String token = obterToken(exchange);
+
+        if (!authService.validarToken(token)) {
+            responder(exchange, 401, Map.of(
+                "message", "Sessão inválida ou expirada."
+            ));
+            return;
+        }
+
+        if (!authService.esAdministrador(token)) {
+            responder(exchange, 403, Map.of(
+                "message",
+                "Apenas o administrador pode consultar as contas."
+            ));
+            return;
+        }
+
+        List<Map<String, Object>> contasJson =
+            new ArrayList<>();
+
+        for (ContaFuncionarioService.ContaResumo conta :
+                contaFuncionarioService.listarContas()) {
+
+            Map<String, Object> resumo =
+                new LinkedHashMap<>();
+
+            resumo.put("idFuncionario", conta.idFuncionario());
+            resumo.put("uuidFuncionario", conta.uuidFuncionario());
+            resumo.put("nomeFuncionario", conta.nomeFuncionario());
+            resumo.put("usuario", conta.usuario());
+            resumo.put("estado", conta.estado());
+
+            contasJson.add(resumo);
+        }
+
+        responder(exchange, 200, Map.of(
+            "contas", contasJson
+        ));
+
+    } catch (Exception e) {
+
+        System.err.println(
+            "Erro na listagem de contas: "
+            + e.getClass().getSimpleName()
+        );
+
+        responderSeNecessario(
+            exchange,
+            500,
+            "Erro interno do servidor."
+        );
+
+    } finally {
+        exchange.close();
+    }
+}
     // =========================================================
     // DESACTIVAR CONTA DE FUNCIONÁRIO
     // POST /api/auth/contas/desativar
