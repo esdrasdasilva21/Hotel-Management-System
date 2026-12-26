@@ -627,6 +627,226 @@ async function confirmarDelete() {
 // RENDER — GESTÃO DE CONTAS
 // ══════════════════════════════════
 
+function renderContas() {
+    const tbody = document.getElementById('contas-tbody');
+
+    if (!tbody) return;
+
+    if (!contas.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">
+                    Nenhuma conta ou funcionário encontrado.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    const estados = {
+        ACTIVA: {
+            texto: 'Activa',
+            classe: 'badge-green'
+        },
+        PENDENTE: {
+            texto: 'Pendente',
+            classe: 'badge-gold'
+        },
+        INACTIVA: {
+            texto: 'Inactiva',
+            classe: 'badge-red'
+        },
+        SEM_CONTA: {
+            texto: 'Sem conta',
+            classe: 'badge-gold'
+        }
+    };
+
+    tbody.innerHTML = contas.map((conta, index) => {
+        const estado = estados[conta.estado] || {
+            texto: 'Desconhecido',
+            classe: 'badge-gold'
+        };
+
+        let accao = `
+            <span style="color:var(--muted);font-size:12px">
+                Sem acção disponível
+            </span>
+        `;
+
+        if (['SEM_CONTA', 'INACTIVA', 'PENDENTE'].includes(conta.estado)) {
+            accao = `
+                <button
+                    class="btn btn-ghost"
+                    type="button"
+                    onclick="prepararEmissaoCodigo(${index})"
+                    style="font-size:12px;padding:7px 10px"
+                >
+                    ${conta.estado === 'PENDENTE'
+                        ? 'Substituir código'
+                        : 'Emitir código'}
+                </button>
+            `;
+        } else if (conta.estado === 'ACTIVA') {
+            accao = `
+                <span style="color:var(--success);font-size:12px">
+                    Conta activa
+                </span>
+            `;
+        }
+
+        return `
+            <tr>
+                <td>
+                    <span class="badge badge-gold">
+                        #${escapeHTML(conta.idFuncionario)}
+                    </span>
+                </td>
+
+                <td>
+                    <strong>
+                        ${escapeHTML(conta.nomeFuncionario || '—')}
+                    </strong>
+                </td>
+
+                <td>${escapeHTML(conta.usuario || '—')}</td>
+
+                <td>
+                    <span class="badge ${estado.classe}">
+                        ${estado.texto}
+                    </span>
+                </td>
+
+                <td>${accao}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// ══════════════════════════════════
+// EMISSÃO DE CÓDIGOS DE ACTIVAÇÃO
+// ══════════════════════════════════
+
+function prepararEmissaoCodigo(index) {
+    const conta = contas[index];
+
+    if (!conta || !conta.uuidFuncionario) {
+        toast('Não foi possível identificar esta conta.', 'danger');
+        return;
+    }
+
+    if (!['SEM_CONTA', 'INACTIVA', 'PENDENTE'].includes(conta.estado)) {
+        toast('Esta conta não permite emissão de código.', 'danger');
+        return;
+    }
+
+    contaPendenteEmissao = {
+        uuidFuncionario: conta.uuidFuncionario,
+        nomeFuncionario: conta.nomeFuncionario || 'Funcionário',
+        estado: conta.estado
+    };
+
+    const mensagem = document.getElementById('confirmCodigoMensagem');
+
+    if (conta.estado === 'PENDENTE') {
+        mensagem.textContent =
+            `Já existe um código pendente para ${contaPendenteEmissao.nomeFuncionario}. ` +
+            'Se continuares, o código anterior será invalidado e será emitido um novo.';
+    } else {
+        mensagem.textContent =
+            `Confirma a emissão de um código de activação para ${contaPendenteEmissao.nomeFuncionario}?`;
+    }
+
+    document.getElementById('confirmCodigoOverlay')
+        .classList.add('open');
+}
+
+function fecharConfirmCodigo() {
+    document.getElementById('confirmCodigoOverlay')
+        .classList.remove('open');
+
+    contaPendenteEmissao = null;
+}
+
+async function confirmarEmissaoCodigo() {
+    if (!contaPendenteEmissao) {
+        toast('Nenhuma conta seleccionada.', 'danger');
+        return;
+    }
+
+    const contaSelecionada = contaPendenteEmissao;
+
+    fecharConfirmCodigo();
+
+    try {
+        const response = await apiFetch('/auth/ativacoes', {
+            method: 'POST',
+            body: JSON.stringify({
+                uuidFuncionario: contaSelecionada.uuidFuncionario
+            })
+        });
+
+        const data = await response.json();
+
+        if (!data || typeof data.codigo !== 'string' || !data.codigo.trim()) {
+            throw new Error('A API não devolveu um código válido.');
+        }
+
+        const codigo = data.codigo;
+
+        // Actualizar a listagem sem perder o código já recebido.
+        try {
+            await carregarContas();
+        } catch {
+            toast('Código emitido, mas não foi possível actualizar a listagem.', 'warn');
+        }
+
+        document.getElementById('codigoEmitidoTexto').textContent = codigo;
+
+        document.getElementById('codigoEmitidoOverlay')
+            .classList.add('open');
+
+        toast('Código de activação emitido com sucesso.', 'success');
+
+    } catch (error) {
+        console.error('Erro ao emitir código de activação:', error);
+
+        toast(
+            error.message || 'Não foi possível emitir o código.',
+            'danger'
+        );
+    }
+}
+
+async function copiarCodigoAtivacao() {
+    const elemento = document.getElementById('codigoEmitidoTexto');
+    const codigo = elemento?.textContent || '';
+
+    if (!codigo) {
+        toast('Não existe código para copiar.', 'danger');
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(codigo);
+        toast('Código copiado com sucesso.', 'success');
+
+    } catch {
+        toast(
+            'Não foi possível copiar automaticamente. Selecciona o código manualmente.',
+            'danger'
+        );
+    }
+}
+
+function fecharCodigoEmitido() {
+    document.getElementById('codigoEmitidoOverlay')
+        .classList.remove('open');
+
+    // Limpar o código apresentado no DOM.
+    document.getElementById('codigoEmitidoTexto').textContent = '';
+}
+
 
 // ══════════════════════════════════
 // RENDER TABLE — FUNCIONÁRIOS
