@@ -294,6 +294,172 @@ public class AuthController {
     // PUT /api/auth/credenciais
     // =========================================================
 
+    // =========================================================
+    // LISTAR CONTAS DOS FUNCIONÁRIOS
+    // GET /api/auth/contas
+    // Exclusivo do administrador
+    // =========================================================
+
+    public void listarContas(HttpExchange exchange)
+            throws IOException {
+
+        try {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+                return;
+            }
+
+            String token = obterToken(exchange);
+
+            if (!authService.validarToken(token)) {
+                responder(exchange, 401, Map.of(
+                    "message", "Sessão inválida ou expirada."
+                ));
+                return;
+            }
+
+            if (!authService.esAdministrador(token)) {
+                responder(exchange, 403, Map.of(
+                    "message",
+                    "Apenas o administrador pode consultar as contas."
+                ));
+                return;
+            }
+
+            responder(exchange, 200, Map.of(
+                "contas", contaFuncionarioService.listarContas()
+            ));
+
+        } catch (Exception e) {
+
+            System.err.println(
+                "Erro na listagem de contas: "
+                + e.getClass().getSimpleName()
+            );
+
+            responderSeNecessario(
+                exchange,
+                500,
+                "Erro interno do servidor."
+            );
+
+        } finally {
+            exchange.close();
+        }
+    }
+
+    // =========================================================
+    // DESACTIVAR CONTA DE FUNCIONÁRIO
+    // POST /api/auth/contas/desativar
+    // Exclusivo do administrador
+    // =========================================================
+
+    public void desativarConta(HttpExchange exchange)
+            throws IOException {
+
+        try {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                responder(exchange, 405, Map.of(
+                    "message", "Método não permitido."
+                ));
+                return;
+            }
+
+            String token = obterToken(exchange);
+
+            if (!authService.validarToken(token)) {
+                responder(exchange, 401, Map.of(
+                    "message", "Sessão inválida ou expirada."
+                ));
+                return;
+            }
+
+            if (!authService.esAdministrador(token)) {
+                responder(exchange, 403, Map.of(
+                    "message",
+                    "Apenas o administrador pode desactivar contas."
+                ));
+                return;
+            }
+
+            Map<String, Object> dados = lerDados(exchange);
+
+            String uuidFuncionario =
+                obterTexto(dados, "uuidFuncionario");
+
+            if (uuidFuncionario.isBlank()) {
+                responder(exchange, 400, Map.of(
+                    "message",
+                    "O UUID do funcionário é obrigatório."
+                ));
+                return;
+            }
+
+            boolean desativada =
+                contaFuncionarioService.desativarConta(uuidFuncionario);
+
+            if (!desativada) {
+                responder(exchange, 404, Map.of(
+                    "message",
+                    "Conta de funcionário não encontrada."
+                ));
+                return;
+            }
+
+            authService.terminarSessoesFuncionario(uuidFuncionario);
+
+            responder(exchange, 200, Map.of(
+                "message",
+                "Conta desactivada com sucesso."
+            ));
+
+        } catch (CorpoExcessivoException e) {
+
+            responderSeNecessario(
+                exchange,
+                413,
+                "O pedido excede o tamanho permitido."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            responderSeNecessario(
+                exchange,
+                400,
+                e.getMessage() == null
+                    ? "Dados inválidos."
+                    : e.getMessage()
+            );
+
+        } catch (IOException e) {
+
+            System.err.println(
+                "Erro de comunicação na desactivação: "
+                + e.getClass().getSimpleName()
+            );
+
+            throw e;
+
+        } catch (Exception e) {
+
+            System.err.println(
+                "Erro na desactivação da conta: "
+                + e.getClass().getSimpleName()
+            );
+
+            responderSeNecessario(
+                exchange,
+                500,
+                "Erro interno do servidor."
+            );
+
+        } finally {
+            exchange.close();
+        }
+    }
+
     public void alterarCredenciais(HttpExchange exchange)
             throws IOException {
 
