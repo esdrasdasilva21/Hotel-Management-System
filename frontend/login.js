@@ -11,10 +11,7 @@ const API_CONFIG = Object.freeze({
     ACTIVATION_ENDPOINT: '/auth/ativar'
 });
 
-const LOGIN_CONFIG = Object.freeze({
-    REDIRECT_URL: 'dashboard.html',
-    REDIRECT_DELAY: 1200
-});
+
 
 // 2. REFERÊNCIAS DOM
 
@@ -78,33 +75,7 @@ function validateDOM() {
 
 // 4. GESTÃO DA SESSÃO
 
-const AuthSession = {
-    save(token, usuario) {
-        if (!token || !usuario) {
-            throw new Error('Dados de autenticação inválidos.');
-        }
 
-        sessionStorage.setItem('token', token);
-        sessionStorage.setItem('usuario', usuario);
-    },
-
-    getToken() {
-        return sessionStorage.getItem('token');
-    },
-
-    getUser() {
-        return sessionStorage.getItem('usuario');
-    },
-
-    isAuthenticated() {
-        return Boolean(this.getToken());
-    },
-
-    clear() {
-        sessionStorage.removeItem('token');
-        sessionStorage.removeItem('usuario');
-    }
-};
 
 // 5. RESPOSTAS DA API
 
