@@ -1,309 +1,308 @@
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap");
 
 :root {
-    --bg: #FAF9F6;
-    --surface: #FFFFFF;
-    --surface2: #F5F3F0;
-    --border: rgba(224, 190, 156, 0.4);
-    --gold: #8B6655;
-    --gold-dim: #6E4D3E;
-    --text: #4A3B32;
-    --muted: rgba(74, 59, 50, 0.6);
-    --success: #2E7D32;
-    --success-bg: rgba(46, 125, 50, 0.09);
-    --danger: #D32F2F;
-    --danger-bg: rgba(211, 47, 47, 0.08);
-    --shadow: 0 12px 35px rgba(74, 59, 50, 0.055);
-    --radius: 14px;
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface2: #f5f3f0;
+  --border: rgba(224, 190, 156, 0.4);
+  --gold: #8b6655;
+  --gold-dim: #6e4d3e;
+  --text: #4a3b32;
+  --muted: rgba(74, 59, 50, 0.6);
+  --success: #2e7d32;
+  --success-bg: rgba(46, 125, 50, 0.09);
+  --danger: #d32f2f;
+  --danger-bg: rgba(211, 47, 47, 0.08);
+  --shadow: 0 12px 35px rgba(74, 59, 50, 0.055);
+  --radius: 14px;
 }
 
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    line-height: 1.6;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 button {
-    font: inherit;
+  font: inherit;
 }
 
 .app-container {
-    min-height: 100vh;
+  min-height: 100vh;
 }
 
 .topbar {
-    min-height: 76px;
-    padding: 14px 6%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+  min-height: 76px;
+  padding: 14px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
 }
 
 .brand-icon {
-    width: 43px;
-    height: 43px;
-    display: grid;
-    place-items: center;
-    background: var(--gold);
-    color: white;
-    border-radius: 12px;
-    font-family: 'Playfair Display', serif;
-    font-size: 25px;
-    font-weight: 700;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: white;
+  border-radius: 12px;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  font-weight: 700;
 }
 
 .brand-text h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.3;
+  font-family: "Playfair Display", serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .brand-text span {
-    color: var(--muted);
-    font-size: 11px;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .btn-logout {
-    padding: 10px 17px;
-    background: transparent;
-    color: var(--gold-dim);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 600;
-    transition: 0.2s ease;
+  padding: 10px 17px;
+  background: transparent;
+  color: var(--gold-dim);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s ease;
 }
 
 .btn-logout:hover {
-    background: var(--surface2);
-    border-color: var(--gold);
+  background: var(--surface2);
+  border-color: var(--gold);
 }
 
 .main-content {
-    width: min(1120px, 90%);
-    margin: 0 auto;
-    padding: 48px 0 30px;
+  width: min(1120px, 90%);
+  margin: 0 auto;
+  padding: 48px 0 30px;
 }
 
 .welcome-section {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
 }
 
 .eyebrow {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--gold);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.7px;
+  display: block;
+  margin-bottom: 8px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
 }
 
 .welcome-section h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(25px, 4vw, 34px);
-    font-weight: 600;
-    line-height: 1.3;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .welcome-section h2 span {
-    color: var(--gold);
+  color: var(--gold);
 }
 
 .welcome-section p {
-    margin-top: 9px;
-    color: var(--muted);
-    font-size: 13px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .section-card {
-    margin-bottom: 24px;
-    padding: 28px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
 }
 
 .section-heading .eyebrow {
-    margin-bottom: 4px;
+  margin-bottom: 4px;
 }
 
 .section-heading h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 21px;
-    font-weight: 600;
+  font-family: "Playfair Display", serif;
+  font-size: 21px;
+  font-weight: 600;
 }
 
 .section-icon {
-    width: 37px;
-    height: 37px;
-    display: grid;
-    place-items: center;
-    background: var(--surface2);
-    color: var(--gold);
-    border-radius: 10px;
-    font-size: 11px;
-    font-weight: 700;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: var(--surface2);
+  color: var(--gold);
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .profile-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 15px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
 }
 
 .profile-item {
-    min-height: 88px;
-    padding: 17px;
-    background: var(--surface2);
-    border: 1px solid rgba(224, 190, 156, 0.2);
-    border-radius: 10px;
-    overflow-wrap: anywhere;
+  min-height: 88px;
+  padding: 17px;
+  background: var(--surface2);
+  border: 1px solid rgba(224, 190, 156, 0.2);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
 }
 
 .profile-item span {
-    display: block;
-    margin-bottom: 7px;
-    color: var(--muted);
-    font-size: 11px;
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .profile-item strong {
-    display: block;
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 700;
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .loading {
-    padding: 25px 10px;
-    color: var(--muted);
-    text-align: center;
-    font-size: 12px;
+  padding: 25px 10px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
 }
 
 .table-container {
-    width: 100%;
-    overflow-x: auto;
+  width: 100%;
+  overflow-x: auto;
 }
 
 table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
 }
 
 thead {
-    background: var(--surface2);
+  background: var(--surface2);
 }
 
 th {
-    padding: 14px 16px;
-    color: var(--muted);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-    white-space: nowrap;
+  padding: 14px 16px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 td {
-    padding: 15px 16px;
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
 }
 
 tbody tr:last-child td {
-    border-bottom: none;
+  border-bottom: none;
 }
 
 tbody tr:hover {
-    background: rgba(245, 243, 240, 0.55);
+  background: rgba(245, 243, 240, 0.55);
 }
 
 .badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 11px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
-    white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .badge-present {
-    color: var(--success);
-    background: var(--success-bg);
+  color: var(--success);
+  background: var(--success-bg);
 }
 
 .badge-absent {
-    color: var(--danger);
-    background: var(--danger-bg);
+  color: var(--danger);
+  background: var(--danger-bg);
 }
 
 .empty-state {
-    padding: 35px 15px;
-    text-align: center;
+  padding: 35px 15px;
+  text-align: center;
 }
 
 .empty-icon {
-    display: block;
-    margin-bottom: 10px;
-    color: var(--gold);
-    font-family: 'Playfair Display', serif;
-    font-size: 35px;
+  display: block;
+  margin-bottom: 10px;
+  color: var(--gold);
+  font-family: "Playfair Display", serif;
+  font-size: 35px;
 }
 
 .empty-state strong {
-    display: block;
-    font-size: 14px;
+  display: block;
+  font-size: 14px;
 }
 
 .empty-state p {
-    margin-top: 5px;
-    color: var(--muted);
-    font-size: 12px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .message,
 .inline-message {
-    margin-bottom: 20px;
-    padding: 13px 16px;
-    border-radius: 9px;
-    font-size: 12px;
+  margin-bottom: 20px;
+  padding: 13px 16px;
+  border-radius: 9px;
+  font-size: 12px;
 }
 
 .message[hidden],
@@ -312,76 +311,76 @@ tbody tr:hover {
 .loading[hidden],
 .table-container[hidden],
 .empty-state[hidden] {
-    display: none !important;
+  display: none !important;
 }
 
 .message.error,
 .inline-message.error {
-    color: var(--danger);
-    background: var(--danger-bg);
-    border: 1px solid rgba(211, 47, 47, 0.15);
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid rgba(211, 47, 47, 0.15);
 }
 
 .message.success {
-    color: var(--success);
-    background: var(--success-bg);
-    border: 1px solid rgba(46, 125, 50, 0.15);
+  color: var(--success);
+  background: var(--success-bg);
+  border: 1px solid rgba(46, 125, 50, 0.15);
 }
 
 .footer {
-    padding: 18px 0;
-    color: var(--muted);
-    text-align: center;
-    font-size: 10px;
+  padding: 18px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
 }
 
 @media (max-width: 760px) {
-    .main-content {
-        width: 92%;
-        padding-top: 30px;
-    }
+  .main-content {
+    width: 92%;
+    padding-top: 30px;
+  }
 
-    .section-card {
-        padding: 20px;
-    }
+  .section-card {
+    padding: 20px;
+  }
 
-    .profile-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 480px) {
-    .topbar {
-        padding: 12px 4%;
-    }
+  .topbar {
+    padding: 12px 4%;
+  }
 
-    .brand-icon {
-        width: 38px;
-        height: 38px;
-    }
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+  }
 
-    .brand-text h1 {
-        font-size: 14px;
-    }
+  .brand-text h1 {
+    font-size: 14px;
+  }
 
-    .btn-logout {
-        padding: 8px 10px;
-        font-size: 10px;
-    }
+  .btn-logout {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
 
-    .profile-grid {
-        grid-template-columns: 1fr;
-    }
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
 
-    .section-card {
-        padding: 17px;
-    }
+  .section-card {
+    padding: 17px;
+  }
 
-    .section-heading h3 {
-        font-size: 18px;
-    }
+  .section-heading h3 {
+    font-size: 18px;
+  }
 
-    .welcome-section h2 {
-        font-size: 25px;
-    }
+  .welcome-section h2 {
+    font-size: 25px;
+  }
 }
