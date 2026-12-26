@@ -371,6 +371,56 @@ public class FuncionarioController {
     // =========================================================
 
 
+private void remover(
+        HttpExchange exchange,
+        int id
+) throws IOException {
+
+    // Localizar o funcionário antes de iniciar a operação.
+    Funcionario funcionario =
+        funcionarioService.procurarPorId(id);
+
+    if (funcionario == null) {
+        responder(exchange, 404, Map.of(
+            "message",
+            "Funcionário não encontrado."
+        ));
+        return;
+    }
+
+    // O UUID permanece independente da renumeração.
+    String uuid = funcionario.getUuid();
+
+    /*
+     * Remover a conta, as activações, o funcionário
+     * e o histórico através da operação coordenada.
+     */
+    boolean removido =
+        contaFuncionarioService.removerContaDefinitivamente(
+            uuid,
+            () -> presencaService.removerFuncionario(id)
+        );
+
+    if (!removido) {
+        responder(exchange, 404, Map.of(
+            "message",
+            "Não foi possível remover o funcionário."
+        ));
+        return;
+    }
+
+    // Invalidar as sessões apenas após a remoção bem-sucedida.
+    authService.terminarSessoesFuncionario(uuid);
+
+    responder(exchange, 200, Map.of(
+        "message",
+        "Funcionário removido definitivamente. "
+        + "A conta e os códigos de activação foram eliminados, "
+        + "as sessões foram invalidadas, o histórico foi eliminado "
+        + "e os restantes funcionários foram renumerados."
+    ));
+}
+
 
     // =========================================================
     // OBTER TOKEN
