@@ -1,0 +1,240 @@
+```html
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Hoteleira — Autenticação</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="soft-background">
+        <div class="floating-shapes">
+            <div class="soft-blob blob-1"></div>
+            <div class="soft-blob blob-2"></div>
+            <div class="soft-blob blob-3"></div>
+            <div class="soft-blob blob-4"></div>
+        </div>
+    </div>
+
+    <div class="login-container">
+        <div class="soft-card">
+
+            <div class="comfort-header">
+                <div class="gentle-logo">
+                    <div class="logo-circle">
+                        <div class="comfort-icon">
+                            <svg viewBox="0 0 24 24" width="32" height="32"
+                                 fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M3 21h18M3 7l9-4 9 4M4 21V7M20 21V7M9 21v-4h6v4"/>
+                            </svg>
+                        </div>
+                        <div class="gentle-glow"></div>
+                    </div>
+                </div>
+
+                <h1 class="comfort-title" id="pageTitle">Bem-vindo de volta</h1>
+                <p class="gentle-subtitle" id="pageSubtitle">
+                    Gestão Hoteleira Inteligente
+                </p>
+            </div>
+
+            <!-- FORMULÁRIO DE LOGIN -->
+            <form class="comfort-form" id="loginForm" novalidate>
+
+                <div class="soft-field">
+                    <div class="field-container" id="containerUsuario">
+                        <input type="text" id="usuario" name="usuario"
+                               required autocomplete="username" placeholder=" ">
+                        <label for="usuario">Utilizador</label>
+                        <div class="field-accent"></div>
+                    </div>
+                    <span class="gentle-error" id="uError"></span>
+                </div>
+
+                <div class="soft-field">
+                    <div class="field-container" id="containerSenha">
+                        <input type="password" id="senha" name="senha"
+                               required autocomplete="current-password" placeholder=" ">
+                        <label for="senha">Senha</label>
+
+                        <button type="button" class="gentle-toggle"
+                                id="passwordToggle" aria-label="Mostrar senha">
+                            <div class="toggle-icon">
+                                <svg class="eye-open" width="20" height="20"
+                                     viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 3c-4.5 0-8.3 3.8-9 7 .7 3.2 4.5 7 9 7s8.3-3.8 9-7c-.7-3.2-4.5-7-9-7z"
+                                          stroke="currentColor" stroke-width="1.5"/>
+                                    <circle cx="10" cy="10" r="3"
+                                            stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+
+                                <svg class="eye-closed" width="20" height="20"
+                                     viewBox="0 0 20 20" fill="none">
+                                    <path d="M3 3l14 14M8.5 8.5a3 3 0 004 4m2.5-2.5C15 10 12.5 7 10 7c-.5 0-1 .1-1.5.3M10 13c-2.5 0-4.5-2-5-3 .3-.6.7-1.2 1.2-1.7"
+                                          stroke="currentColor" stroke-width="1.5"
+                                          stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        </button>
+
+                        <div class="field-accent"></div>
+                    </div>
+                    <span class="gentle-error" id="sError"></span>
+                </div>
+
+                <div class="comfort-options">
+                    <label class="gentle-checkbox">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span class="checkbox-soft">
+                            <div class="check-circle"></div>
+                            <svg class="check-mark" width="12" height="10"
+                                 viewBox="0 0 12 10" fill="none">
+                                <path d="M1 5l3 3 7-7" stroke="currentColor"
+                                      stroke-width="2" stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="checkbox-text">Lembrar-me</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="comfort-button" id="btnLogin">
+                    <div class="button-background"></div>
+                    <span class="button-text">Entrar no Sistema</span>
+                    <div class="button-loader">
+                        <div class="gentle-spinner">
+                            <div class="spinner-circle"></div>
+                        </div>
+                    </div>
+                    <div class="button-glow"></div>
+                </button>
+            </form>
+
+            <!-- FORMULÁRIO DE ACTIVAÇÃO -->
+            <form class="comfort-form" id="activationForm" hidden novalidate>
+
+                <div class="soft-field">
+                    <div class="field-container">
+                        <input type="text" id="activationCode" required
+                               autocomplete="off" placeholder=" ">
+                        <label for="activationCode">Código de activação</label>
+                        <div class="field-accent"></div>
+                    </div>
+                    <span class="gentle-error" id="activationCodeError"></span>
+                </div>
+
+                <div class="soft-field">
+                    <div class="field-container">
+                        <input type="text" id="activationUser" required
+                               minlength="3" maxlength="40"
+                               autocomplete="username" placeholder=" ">
+                        <label for="activationUser">Novo utilizador</label>
+                        <div class="field-accent"></div>
+                    </div>
+                    <span class="gentle-error" id="activationUserError"></span>
+                </div>
+
+                <div class="soft-field">
+                    <div class="field-container">
+                        <input type="password" id="activationPassword" required
+                               minlength="12" maxlength="128"
+                               autocomplete="new-password" placeholder=" ">
+                        <label for="activationPassword">Nova senha</label>
+                        <div class="field-accent"></div>
+                    </div>
+                    <span class="gentle-error" id="activationPasswordError"></span>
+                </div>
+
+                <div class="soft-field">
+                    <div class="field-container">
+                        <input type="password" id="activationPasswordConfirm" required
+                               minlength="12" maxlength="128"
+                               autocomplete="new-password" placeholder=" ">
+                        <label for="activationPasswordConfirm">Confirmar nova senha</label>
+                        <div class="field-accent"></div>
+                    </div>
+                    <span class="gentle-error" id="activationPasswordConfirmError"></span>
+                </div>
+
+                <button type="submit" class="comfort-button" id="btnActivation">
+                    <div class="button-background"></div>
+                    <span class="button-text">Activar conta</span>
+                    <div class="button-loader">
+                        <div class="gentle-spinner">
+                            <div class="spinner-circle"></div>
+                        </div>
+                    </div>
+                </button>
+            </form>
+
+            <!-- NAVEGAÇÃO ENTRE FORMULÁRIOS -->
+            <div class="comfort-signup">
+                <span id="loginAccessText">
+                    Acesso reservado a utilizadores autorizados.
+                </span>
+
+                <button type="button" class="comfort-link"
+                        id="showActivation">
+                    Activar conta
+                </button>
+
+                <button type="button" class="comfort-link"
+                        id="showLogin" hidden>
+                    Voltar ao login
+                </button>
+            </div>
+
+            <!-- MENSAGEM DE SUCESSO DO LOGIN -->
+            <div class="gentle-success" id="successMessage">
+                <div class="success-bloom">
+                    <div class="bloom-rings">
+                        <div class="bloom-ring ring-1"></div>
+                        <div class="bloom-ring ring-2"></div>
+                    </div>
+                    <div class="success-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                            <path d="M8 14l5 5 11-11" stroke="currentColor"
+                                  stroke-width="2.5" stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="success-title">Bem-vindo!</h3>
+                <p class="success-desc">A redireccionar para o painel...</p>
+            </div>
+
+            <!-- MENSAGEM DE SUCESSO DA ACTIVAÇÃO -->
+            <div class="gentle-success" id="activationSuccess">
+                <div class="success-bloom">
+                    <div class="bloom-rings">
+                        <div class="bloom-ring ring-1"></div>
+                        <div class="bloom-ring ring-2"></div>
+                    </div>
+                    <div class="success-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                            <path d="M8 14l5 5 11-11" stroke="currentColor"
+                                  stroke-width="2.5" stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <h3 class="success-title">Conta activada!</h3>
+                <p class="success-desc" id="activationSuccessText">
+                    Já pode iniciar sessão com as novas credenciais.
+                </p>
+                <button type="button" class="comfort-link"
+                        id="backToLoginSuccess">
+                    Ir para o login
+                </button>
+            </div>
+
+            <div class="gentle-error" id="activationGeneralError" role="alert"></div>
+
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+</html>
+```
