@@ -10,6 +10,12 @@ const API_CONFIG = Object.freeze({
   ACTIVATION_ENDPOINT: "/auth/ativar",
 });
 
+const LOGIN_CONFIG = Object.freeze({
+  ADMIN_REDIRECT_URL: "dashboard.html",
+  FUNCIONARIO_REDIRECT_URL: "funcionario.html",
+  REDIRECT_DELAY: 1200,
+});
+
 // 2. REFERÊNCIAS DOM
 
 const DOM = {
