@@ -471,7 +471,21 @@ if (!authService.esAdministrador(token)) {
             exchange.close();
         }
     }
+    
 
+
+
+
+
+
+
+
+
+
+
+
+
+    
     public void alterarCredenciais(HttpExchange exchange)
             throws IOException {
 
