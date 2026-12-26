@@ -314,36 +314,3 @@ async function carregarPresencas() {
 
 // 10. TERMINAR SESSÃO
 
-function terminarSessao() {
-    const confirmar = window.confirm(
-        'Tem a certeza de que pretende terminar a sessão?'
-    );
-
-    if (!confirmar) return;
-
-    AuthSession.clear();
-    window.location.replace(LOGIN_URL);
-}
-
-// 11. INICIALIZAÇÃO
-
-async function inicializarPainel() {
-    if (!validarSessao()) return;
-
-    DOM.btnLogout.addEventListener(
-        'click',
-        terminarSessao
-    );
-
-    ocultarMensagemGlobal();
-
-    await Promise.all([
-        carregarPerfil(),
-        carregarPresencas()
-    ]);
-}
-
-document.addEventListener(
-    'DOMContentLoaded',
-    inicializarPainel
-);
