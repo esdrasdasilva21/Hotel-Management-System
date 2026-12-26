@@ -136,6 +136,106 @@ public synchronized String gerarCodigoAtivacao(
     // =====================================================
 
     
+public synchronized boolean ativarConta(
+        String codigo,
+        String usuario,
+        String senha
+) throws IOException {
+
+    if (codigo == null
+            || usuario == null
+            || senha == null) {
+        return false;
+    }
+
+    validarUsuario(usuario);
+    validarSenha(senha);
+
+    String hashCodigo;
+
+    try {
+        hashCodigo = calcularHashCodigo(codigo);
+    } catch (IllegalArgumentException e) {
+        return false;
+    }
+
+    Ativacao ativacao = ativacoes.get(hashCodigo);
+
+    if (ativacao == null) {
+        return false;
+    }
+
+    if (System.currentTimeMillis() >= ativacao.expiracao) {
+
+        ativacoes.remove(hashCodigo);
+        guardarAtivacoes();
+
+        return false;
+    }
+
+    String uuid = ativacao.uuid;
+
+    if (funcionarioService.procurarPorUuid(uuid) == null) {
+        return false;
+    }
+
+    Conta contaExistente = contasPorUuid.get(uuid);
+
+    // Não permitir activar novamente uma conta já activa.
+    // Uma conta inactiva pode ser reactivada.
+    if ((contaExistente != null && contaExistente.ativa)
+            || usuarioExiste(usuario, uuid)) {
+        return false;
+    }
+
+    String salt = gerarSalt();
+
+    String hashSenha = gerarHashSenha(senha, salt);
+
+    Conta novaConta = new Conta(
+        uuid,
+        usuario.trim(),
+        ITERACOES_PBKDF2,
+        salt,
+        hashSenha,
+        true
+    );
+
+    Map<String, Conta> contasAnteriores =
+        new HashMap<>(contasPorUuid);
+
+    Map<String, Ativacao> ativacoesAnteriores =
+        new HashMap<>(ativacoes);
+
+    contasPorUuid.put(uuid, novaConta);
+    ativacoes.remove(hashCodigo);
+
+    try {
+
+        guardarContas();
+        guardarAtivacoes();
+
+    } catch (IOException e) {
+
+        contasPorUuid.clear();
+        contasPorUuid.putAll(contasAnteriores);
+
+        ativacoes.clear();
+        ativacoes.putAll(ativacoesAnteriores);
+
+        try {
+            guardarContas();
+            guardarAtivacoes();
+        } catch (IOException erroRestauro) {
+            e.addSuppressed(erroRestauro);
+        }
+
+        throw e;
+    }
+
+    return true;
+}
+
 
     // =====================================================
     // AUTENTICAÇÃO DE FUNCIONÁRIO
