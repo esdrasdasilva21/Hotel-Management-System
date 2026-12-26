@@ -258,7 +258,13 @@ if (!authService.esAdministrador(token)) {
 
             responderSeNecessario(exchange, 413,
                 "O pedido excede o tamanho permitido.");
+                } catch (IllegalStateException e) {
 
+    responderSeNecessario(
+        exchange,
+        409,
+        e.getMessage()
+    );
         } catch (IllegalArgumentException e) {
 
             responderSeNecessario(exchange, 400,
