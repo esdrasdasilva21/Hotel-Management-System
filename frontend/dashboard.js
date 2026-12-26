@@ -15,6 +15,7 @@ let presencas = [];
 let contas = [];
 let editingId = null;
 let toastTimer = null;
+let contaPendenteEmissao = null;
 
 // ══════════════════════════════════
 // SEGURANÇA — ESCAPAR HTML.....................
