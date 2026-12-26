@@ -314,6 +314,50 @@ async function carregarPresencas() {
 
 // 10. TERMINAR SESSÃO
 
+// 10. TERMINAR SESSÃO
+
+async function terminarSessao() {
+    const confirmar = window.confirm(
+        'Tem a certeza de que pretende terminar a sessão?'
+    );
+
+    if (!confirmar) return;
+
+    const token = AuthSession.getToken();
+
+    try {
+        if (token) {
+            const response = await fetch(
+                `${API_CONFIG.BASE_URL}/auth/logout`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    },
+                    cache: 'no-store'
+                }
+            );
+
+            if (!response.ok && response.status !== 401) {
+                console.error(
+                    'Falha ao terminar sessão no servidor. HTTP:',
+                    response.status
+                );
+            }
+        }
+
+    } catch (error) {
+        console.error(
+            'Erro ao terminar sessão no servidor:',
+            error
+        );
+
+    } finally {
+        AuthSession.clear();
+        window.location.replace(LOGIN_URL);
+    }
+}
 
 
 // 11. INICIALIZAÇÃO
