@@ -424,6 +424,114 @@ public synchronized boolean ativarConta(
     }
 
     // =====================================================
+    // REMOÇÃO DEFINITIVA DA CONTA
+    // =====================================================
+
+    @FunctionalInterface
+    public interface OperacaoRemocaoFuncionario {
+        boolean executar() throws IOException;
+    }
+
+    public synchronized boolean removerContaDefinitivamente(
+            String uuid,
+            OperacaoRemocaoFuncionario operacao
+    ) throws IOException {
+
+        if (uuid == null || uuid.isBlank()) {
+            throw new IllegalArgumentException(
+                "O UUID do funcionário é obrigatório."
+            );
+        }
+
+        if (operacao == null) {
+            throw new IllegalArgumentException(
+                "A operação de remoção é obrigatória."
+            );
+        }
+
+        Conta contaAnterior = contasPorUuid.remove(uuid);
+
+        Map<String, Ativacao> ativacoesAnteriores =
+            new HashMap<>(ativacoes);
+
+        // Eliminar todos os códigos associados ao UUID.
+        ativacoes.entrySet().removeIf(
+            entrada -> entrada.getValue().uuid.equals(uuid)
+        );
+
+        try {
+
+            // Persistir a remoção da conta e das activações.
+            guardarContas();
+            guardarAtivacoes();
+
+            // Executar a remoção do funcionário e do histórico.
+            boolean removido = operacao.executar();
+
+            if (!removido) {
+                restaurarContaEAktivacoes(
+                    uuid,
+                    contaAnterior,
+                    ativacoesAnteriores
+                );
+
+                return false;
+            }
+
+            return true;
+
+        } catch (IOException | RuntimeException erro) {
+
+            try {
+
+                restaurarContaEAktivacoes(
+                    uuid,
+                    contaAnterior,
+                    ativacoesAnteriores
+                );
+
+            } catch (IOException erroRestauro) {
+
+                erro.addSuppressed(erroRestauro);
+
+                throw new IllegalStateException(
+                    "A remoção falhou e não foi possível restaurar "
+                    + "todos os dados da conta. Verifique os ficheiros.",
+                    erro
+                );
+            }
+
+            if (erro instanceof IOException erroIO) {
+                throw erroIO;
+            }
+
+            throw (RuntimeException) erro;
+        }
+    }
+
+    private void restaurarContaEAktivacoes(
+            String uuid,
+            Conta contaAnterior,
+            Map<String, Ativacao> ativacoesAnteriores
+    ) throws IOException {
+
+        // Restaurar a conta anterior, se existia.
+        if (contaAnterior != null) {
+            contasPorUuid.put(uuid, contaAnterior);
+        } else {
+            contasPorUuid.remove(uuid);
+        }
+
+        // Restaurar todas as activações anteriores.
+        ativacoes.clear();
+        ativacoes.putAll(ativacoesAnteriores);
+
+        guardarContas();
+        guardarAtivacoes();
+    }
+
+
+    // =====================================================
     // CONSULTAS
     // =====================================================
 
