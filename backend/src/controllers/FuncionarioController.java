@@ -370,28 +370,8 @@ public class FuncionarioController {
     // EXCLUSIVO DO ADMINISTRADOR
     // =========================================================
 
-private void remover(
-        HttpExchange exchange,
-        int id
-) throws IOException {
 
-    // Obter o funcionário antes da remoção.
-    Funcionario funcionario = null;
-
-    for (Funcionario f : funcionarioService.listar()) {
-        if (f.getId() == id) {
-            funcionario = f;
-            break;
-        }
-    }
-
-    if (funcionario == null) {
-        responder(exchange, 404, Map.of(
-            "message",
-            "Funcionário não encontrado."
-        ));
-        return;
-    }
+    
 
     // O UUID permanece independente da renumeração.
     String uuid = funcionario.getUuid();
