@@ -314,3 +314,27 @@ async function carregarPresencas() {
 
 // 10. TERMINAR SESSÃO
 
+
+
+// 11. INICIALIZAÇÃO
+
+async function inicializarPainel() {
+    if (!validarSessao()) return;
+
+    DOM.btnLogout.addEventListener(
+        'click',
+        terminarSessao
+    );
+
+    ocultarMensagemGlobal();
+
+    await Promise.all([
+        carregarPerfil(),
+        carregarPresencas()
+    ]);
+}
+
+document.addEventListener(
+    'DOMContentLoaded',
+    inicializarPainel
+);
