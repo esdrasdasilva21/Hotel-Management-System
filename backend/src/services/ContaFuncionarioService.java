@@ -434,10 +434,7 @@ public synchronized boolean ativarConta(
         return conta != null && conta.ativa;
     }
 
-    public synchronized boolean temConta(String uuid) {
-
-        return contasPorUuid.containsKey(uuid);
-    }
+   
 
     // =====================================================
     // VALIDAÇÕES
