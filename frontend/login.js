@@ -220,7 +220,77 @@ function togglePw() {
 
 // 9. LOGIN
 
+async function doLogin() {
+    if (DOM.btnLogin.disabled) return;
 
+    const usuario = DOM.usuario.value.trim();
+    const senha = DOM.senha.value;
+
+    clearLoginErrors();
+
+    if (!validateLoginFields(usuario, senha)) return;
+
+    setButtonLoading(DOM.btnLogin, true);
+
+    try {
+        const response = await fetch(
+            `${API_CONFIG.BASE_URL}${API_CONFIG.LOGIN_ENDPOINT}`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ usuario, senha })
+            }
+        );
+
+        const data = await parseApiResponse(response);
+
+        if (!response.ok) {
+            showLoginError(
+                typeof data.message === 'string'
+                    ? data.message
+                    : 'Utilizador ou palavra-passe incorrectos.'
+            );
+            return;
+        }
+
+        if (
+            typeof data.token !== 'string' ||
+            !data.token ||
+            typeof data.usuario !== 'string' ||
+            !data.usuario ||
+            !['ADMIN', 'FUNCIONARIO'].includes(data.perfil)
+        ) {
+            throw new Error('Resposta de autenticação incompleta ou inválida.');
+        }
+
+        AuthSession.save(
+            data.token,
+            data.usuario,
+            data.perfil
+        );
+
+        const destino = data.perfil === 'ADMIN'
+            ? LOGIN_CONFIG.ADMIN_REDIRECT_URL
+            : LOGIN_CONFIG.FUNCIONARIO_REDIRECT_URL;
+
+        DOM.successMessage.classList.add('active');
+
+        window.setTimeout(() => {
+            window.location.href = destino;
+        }, LOGIN_CONFIG.REDIRECT_DELAY);
+
+    } catch (error) {
+        console.error('Erro durante o login:', error);
+
+        DOM.senhaError.textContent = getApiErrorMessage(error);
+        DOM.senhaError.classList.add('show');
+
+    } finally {
+        setButtonLoading(DOM.btnLogin, false);
+    }
+}
 
 // 10. GESTÃO DA ACTIVACÃO
 
