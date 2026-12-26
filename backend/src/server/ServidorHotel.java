@@ -132,7 +132,15 @@ public class ServidorHotel {
                 "/api/presencas",
                 presencaController::tratarPedido
             );
+            servidor.createContext(
+                "/api/auth/contas/desativar",
+                authController::desativarConta
+            );
 
+            servidor.createContext(
+                "/api/auth/contas",
+                authController::listarContas
+            );
             // =================================================
             // API DE RELATÓRIOS
             // =================================================
