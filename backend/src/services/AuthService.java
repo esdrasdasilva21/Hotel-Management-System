@@ -76,7 +76,7 @@ public AuthService(
             TimeUnit.MINUTES
     );
 }
-    
+   
     
     /**
      * Autentica o administrador ou um funcionário.

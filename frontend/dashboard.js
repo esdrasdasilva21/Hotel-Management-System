@@ -40,16 +40,6 @@ function clearAuthSession() {
 }
 
 
-function verificarAuth() {
-    const token = sessionStorage.getItem('token');
-
-    if (!token) {
-        window.location.replace('index.html');
-        return false;
-    }
-
-    return true;
-}
 
 function headers() {
     const token = sessionStorage.getItem('token');
