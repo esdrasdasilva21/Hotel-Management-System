@@ -30,6 +30,8 @@ public class AuthService {
 
     private final SecureRandom random = new SecureRandom();
 
+    
+
     /**
      * Mantém compatibilidade com a instanciação antiga.
      * Nesta modalidade, apenas o administrador pode autenticar-se.
