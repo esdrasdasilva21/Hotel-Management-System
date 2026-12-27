@@ -31,6 +31,13 @@ public class AuthService {
     private final SecureRandom random = new SecureRandom();
 
     private static final ScheduledExecutorService
+    AGENDADOR_LIMPEZA = Executors.newSingleThreadScheduledExecutor(
+                tarefa -> {
+                    Thread thread = new Thread(
+                            tarefa,
+                            "auth-session-cleanup"
+                    );
+
 
     /**
      * Mantém compatibilidade com a instanciação antiga.
