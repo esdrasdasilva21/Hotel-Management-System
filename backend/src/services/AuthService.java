@@ -76,9 +76,7 @@ public AuthService(
             TimeUnit.MINUTES
     );
 }
-    /**
-     * Instanciação com suporte à autenticação de funcionários.
-     */
+    
     
     /**
      * Autentica o administrador ou um funcionário.
