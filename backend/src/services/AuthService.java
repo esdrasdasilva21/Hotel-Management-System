@@ -148,7 +148,9 @@ public class AuthService {
         return null;
     }
     long agora = System.currentTimeMillis();
-
+    return sessoes.computeIfPresent(
+            token,
+            (chave, sessao) -> {
     /**
      * Obtém o nome de utilizador associado ao token.
      */
