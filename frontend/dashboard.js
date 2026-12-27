@@ -34,10 +34,7 @@ function escapeHTML(value) {
 // JWT — AUTENTICAÇÃO
 // ══════════════════════════════════
 
-function clearAuthSession() {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('usuario');
-}
+
 
 function verificarAuth() {
     const token = sessionStorage.getItem('token');
