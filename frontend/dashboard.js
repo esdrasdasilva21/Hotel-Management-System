@@ -1519,6 +1519,9 @@ if (!response.ok && response.status !== 401) {
     } finally {
         clearAuthSession();
         sessionStorage.removeItem('perfil');
+
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity .3s';
 // ══════════════════════════════════
 // INICIALIZAÇÃO DO DASHBOARD
 // ══════════════════════════════════
