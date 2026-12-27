@@ -229,6 +229,8 @@ function togglePw() {
 async function doLogin() {
   if (DOM.btnLogin.disabled) return;
 
+  AuthSession.clear();
+
   const usuario = DOM.usuario.value.trim();
   const senha = DOM.senha.value;
 
