@@ -1520,8 +1520,13 @@ if (!response.ok && response.status !== 401) {
         clearAuthSession();
         sessionStorage.removeItem('perfil');
 
-        document.body.style.opacity = '0';
+          document.body.style.opacity = '0';
         document.body.style.transition = 'opacity .3s';
+         setTimeout(() => {
+            window.location.replace('index.html');
+        }, 300);
+    }
+}
 // ══════════════════════════════════
 // INICIALIZAÇÃO DO DASHBOARD
 // ══════════════════════════════════
