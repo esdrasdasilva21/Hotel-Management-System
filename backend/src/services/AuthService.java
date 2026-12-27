@@ -164,6 +164,12 @@ public class AuthService {
 
                     return null;
                 }
+                 sessao.ultimoAcesso = agora;
+
+                return sessao;
+            }
+    );
+}
 
     /**
      * Obtém o nome de utilizador associado ao token.
