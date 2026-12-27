@@ -190,13 +190,7 @@ async function carregarPerfil() {
             API_CONFIG.PROFILE_ENDPOINT
         );
 
-        if (
-            !funcionario ||
-            typeof funcionario !== 'object' ||
-            !funcionario.nome
-        ) {
-            throw new Error('Os dados do perfil são inválidos.');
-        }
+      
 
         DOM.welcomeName.textContent = textoSeguro(funcionario.nome);
 
