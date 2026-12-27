@@ -55,25 +55,7 @@ public class AuthService {
     /**
      * Instanciação com suporte à autenticação de funcionários.
      */
-    public AuthService(
-            ContaFuncionarioService contaFuncionarioService
-    ) {
-
-        this.contaFuncionarioService = contaFuncionarioService;
-
-        usuarioCorreto = System.getenv("HOTEL_ADMIN_USER");
-        senhaCorreta = System.getenv("HOTEL_ADMIN_PASSWORD");
-
-        if (usuarioCorreto == null || usuarioCorreto.isBlank()
-                || senhaCorreta == null || senhaCorreta.isBlank()) {
-
-            throw new IllegalStateException(
-                    "As variáveis de ambiente HOTEL_ADMIN_USER "
-                    + "e HOTEL_ADMIN_PASSWORD devem estar configuradas."
-            );
-        }
-    }
-
+    
     /**
      * Autentica o administrador ou um funcionário.
      *
