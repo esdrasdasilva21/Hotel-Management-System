@@ -39,7 +39,18 @@ function clearAuthSession() {
     sessionStorage.removeItem('perfil');
 }
 
+function verificarAuth() {
+    const token = sessionStorage.getItem('token');
+    const perfil = sessionStorage.getItem('perfil');
 
+    if (!token || perfil !== 'ADMIN') {
+        clearAuthSession();
+        window.location.replace('index.html');
+        return false;
+    }
+
+    return true;
+}
 
 function headers() {
     const token = sessionStorage.getItem('token');
