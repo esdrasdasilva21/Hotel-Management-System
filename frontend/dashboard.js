@@ -33,7 +33,11 @@ function escapeHTML(value) {
 // ══════════════════════════════════
 // JWT — AUTENTICAÇÃO
 // ══════════════════════════════════
-
+function clearAuthSession() {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('usuario');
+    sessionStorage.removeItem('perfil');
+}
 
 
 function verificarAuth() {
