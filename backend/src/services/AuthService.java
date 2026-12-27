@@ -253,25 +253,4 @@ public class AuthService {
         );
     }
 
-    private static class Sessao {
-
-        private final String usuario;
-        private final String perfil;
-        private final String uuidFuncionario;
-
-        private volatile long ultimoAcesso;
-
-        private Sessao(
-                String usuario,
-                String perfil,
-                String uuidFuncionario
-        ) {
-
-            this.usuario = usuario;
-            this.perfil = perfil;
-            this.uuidFuncionario = uuidFuncionario;
-
-            this.ultimoAcesso = System.currentTimeMillis();
-        }
-    }
-}
+ 
