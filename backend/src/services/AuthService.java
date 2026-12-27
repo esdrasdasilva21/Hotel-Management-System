@@ -11,7 +11,8 @@ public class AuthService {
      private static final long TEMPO_EXPIRACAO =
             30 * 60 * 1000L;
 
-
+  private static final long TEMPO_EXPIRACAO_ABSOLUTA =
+            8 * 60 * 60 * 1000L;
 
     public static final String PERFIL_ADMIN = "ADMIN";
     public static final String PERFIL_FUNCIONARIO = "FUNCIONARIO";
