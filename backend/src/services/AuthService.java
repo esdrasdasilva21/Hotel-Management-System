@@ -151,6 +151,20 @@ public class AuthService {
     return sessoes.computeIfPresent(
             token,
             (chave, sessao) -> {
+                  boolean expirouPorInactividade =
+                        agora - sessao.ultimoAcesso
+                        >= TEMPO_EXPIRACAO;
+
+                boolean expirouAbsolutamente =
+                        agora - sessao.criadaEm
+                        >= TEMPO_EXPIRACAO_ABSOLUTA;
+
+                if (expirouPorInactividade
+                        || expirouAbsolutamente) {
+
+                    return null;
+                }
+
     /**
      * Obtém o nome de utilizador associado ao token.
      */
