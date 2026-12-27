@@ -162,27 +162,7 @@ public AuthService(
         return obterSessaoAtiva(token) != null;
     }
 
-    private void limparSessoesExpiradas() {
 
-    long agora = System.currentTimeMillis();
-
-    sessoes.entrySet().removeIf(entrada -> {
-
-        Sessao sessao = entrada.getValue();
-
-        boolean expirouPorInactividade =
-                agora - sessao.ultimoAcesso
-                >= TEMPO_EXPIRACAO;
-
-
-                  boolean expirouAbsolutamente =
-                agora - sessao.criadaEm
-                >= TEMPO_EXPIRACAO_ABSOLUTA;
-
-        return expirouPorInactividade
-                || expirouAbsolutamente;
-    });
-}
 
     /**
      * Obtém uma sessão válida e actualiza o último acesso.
