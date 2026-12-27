@@ -97,55 +97,7 @@ function mostrarErroHistorico(mensagem) {
 
 // 6. COMUNICAÇÃO COM A API
 
-async function apiFetch(endpoint) {
-    const token = AuthSession.getToken();
 
-    if (!token) {
-        AuthSession.redirectToLogin();
-        throw new Error('Sessão não encontrada.');
-    }
-
-    const response = await fetch(
-        `${API_CONFIG.BASE_URL}${endpoint}`,
-        {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/json'
-            },
-            cache: 'no-store'
-        }
-    );
-
-    let data;
-
-    try {
-        data = await response.json();
-    } catch {
-        throw new Error('O servidor devolveu uma resposta inválida.');
-    }
-
-    if (response.status === 401) {
-        AuthSession.redirectToLogin();
-        throw new Error('A sessão expirou. Inicie sessão novamente.');
-    }
-
-    if (response.status === 403) {
-        throw new Error(
-            'Não tem autorização para consultar estes dados.'
-        );
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            typeof data.message === 'string'
-                ? data.message
-                : 'Não foi possível concluir o pedido.'
-        );
-    }
-
-    return data;
-}
 
 // 7. FORMATAÇÃO
 
