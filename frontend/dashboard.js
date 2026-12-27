@@ -1509,6 +1509,16 @@ if (!response.ok && response.status !== 401) {
                 );
             }
         }
+
+    } catch (error) {
+        console.error(
+            'Erro ao terminar sessão no servidor:',
+            error
+        );
+
+    } finally {
+        clearAuthSession();
+        sessionStorage.removeItem('perfil');
 // ══════════════════════════════════
 // INICIALIZAÇÃO DO DASHBOARD
 // ══════════════════════════════════
