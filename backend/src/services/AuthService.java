@@ -51,7 +51,31 @@ public class AuthService {
     public AuthService() {
         this(null);
     }
+public AuthService(
+        ContaFuncionarioService contaFuncionarioService
+) {
 
+    this.contaFuncionarioService = contaFuncionarioService;
+
+    usuarioCorreto = System.getenv("HOTEL_ADMIN_USER");
+    senhaCorreta = System.getenv("HOTEL_ADMIN_PASSWORD");
+
+    if (usuarioCorreto == null || usuarioCorreto.isBlank()
+            || senhaCorreta == null || senhaCorreta.isBlank()) {
+
+        throw new IllegalStateException(
+                "As variáveis de ambiente HOTEL_ADMIN_USER "
+                + "e HOTEL_ADMIN_PASSWORD devem estar configuradas."
+        );
+    }
+
+    AGENDADOR_LIMPEZA.scheduleAtFixedRate(
+            this::limparSessoesExpiradas,
+            5,
+            5,
+            TimeUnit.MINUTES
+    );
+}
     /**
      * Instanciação com suporte à autenticação de funcionários.
      */
