@@ -1485,6 +1485,8 @@ async function exportarPDF() {
 // LOGOUT
 // ══════════════════════════════════
 
+async function logout() {
+    const token = sessionStorage.getItem('token');
 
 // ══════════════════════════════════
 // INICIALIZAÇÃO DO DASHBOARD
