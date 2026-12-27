@@ -162,7 +162,44 @@ public AuthService(
         return obterSessaoAtiva(token) != null;
     }
 
+/**
+ * Remove sessões expiradas por inactividade
+ * ou pelo limite absoluto de duração.
+ *
+ * Protege a execução periódica contra falhas pontuais.
+ */
+private void limparSessoesExpiradas() {
 
+    try {
+
+        long agora = System.currentTimeMillis();
+
+        sessoes.entrySet().removeIf(entrada -> {
+
+            Sessao sessao = entrada.getValue();
+
+            boolean expirouPorInactividade =
+                    agora - sessao.ultimoAcesso
+                    >= TEMPO_EXPIRACAO;
+
+            boolean expirouAbsolutamente =
+                    agora - sessao.criadaEm
+                    >= TEMPO_EXPIRACAO_ABSOLUTA;
+
+            return expirouPorInactividade
+                    || expirouAbsolutamente;
+        });
+
+    } catch (RuntimeException e) {
+
+        System.err.println(
+                "Erro durante a limpeza automática de sessões: "
+                + e.getMessage()
+        );
+
+        e.printStackTrace(System.err);
+    }
+}
 
     /**
      * Obtém uma sessão válida e actualiza o último acesso.
