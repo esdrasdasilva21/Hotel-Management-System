@@ -30,7 +30,7 @@ public class AuthService {
 
     private final SecureRandom random = new SecureRandom();
 
-    
+    private static final ScheduledExecutorService
 
     /**
      * Mantém compatibilidade com a instanciação antiga.
