@@ -1502,7 +1502,13 @@ async function logout() {
                     cache: 'no-store'
                 }
             );
-
+if (!response.ok && response.status !== 401) {
+                console.error(
+                    'Falha ao terminar sessão no servidor. HTTP:',
+                    response.status
+                );
+            }
+        }
 // ══════════════════════════════════
 // INICIALIZAÇÃO DO DASHBOARD
 // ══════════════════════════════════
