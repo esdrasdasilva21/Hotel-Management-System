@@ -37,6 +37,11 @@ public class AuthService {
                             tarefa,
                             "auth-session-cleanup"
                     );
+                     thread.setDaemon(true);
+
+                    return thread;
+                }
+        );
 
 
     /**
