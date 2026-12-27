@@ -156,6 +156,18 @@ public class AuthService {
         return obterSessaoAtiva(token) != null;
     }
 
+    private void limparSessoesExpiradas() {
+
+    long agora = System.currentTimeMillis();
+
+    sessoes.entrySet().removeIf(entrada -> {
+
+        Sessao sessao = entrada.getValue();
+
+        boolean expirouPorInactividade =
+                agora - sessao.ultimoAcesso
+                >= TEMPO_EXPIRACAO;
+
     /**
      * Obtém uma sessão válida e actualiza o último acesso.
      */
