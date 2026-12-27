@@ -142,30 +142,7 @@ public class AuthService {
     /**
      * Obtém uma sessão válida e actualiza o último acesso.
      */
-    private Sessao obterSessaoAtiva(String token) {
-
-        if (token == null || token.isBlank()) {
-            return null;
-        }
-
-        long agora = System.currentTimeMillis();
-
-        return sessoes.computeIfPresent(
-                token,
-                (chave, sessao) -> {
-
-                    if (agora - sessao.ultimoAcesso
-                            >= TEMPO_EXPIRACAO) {
-
-                        return null;
-                    }
-
-                    sessao.ultimoAcesso = agora;
-
-                    return sessao;
-                }
-        );
-    }
+    
 
     /**
      * Obtém o nome de utilizador associado ao token.
