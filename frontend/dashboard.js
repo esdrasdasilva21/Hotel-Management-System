@@ -1488,6 +1488,21 @@ async function exportarPDF() {
 async function logout() {
     const token = sessionStorage.getItem('token');
 
+
+    try {
+        if (token) {
+            const response = await fetch(
+                'http://localhost:8080/api/auth/logout',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+                    },
+                    cache: 'no-store'
+                }
+            );
+
 // ══════════════════════════════════
 // INICIALIZAÇÃO DO DASHBOARD
 // ══════════════════════════════════
